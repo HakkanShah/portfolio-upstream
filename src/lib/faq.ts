@@ -9,7 +9,7 @@
 
 import { EDUCATION, EXPERIENCE, GITHUB_STATS, PROJECTS, SKILLS } from '@/lib/data';
 import { PROFILE_PROSE } from '@/content/profile';
-import { CURRENT_ROLE, JOB_TITLE, LEGAL_NAME, NAME, PROFILES, PUBLIC_EMAIL, persistProductNames, projectSlug } from '@/lib/seo';
+import { CURRENT_ROLE, JOB_TITLE, LEGAL_NAME, NAME, PROFILES, PUBLIC_EMAIL, companyProductNames, listFormat, projectSlug } from '@/lib/seo';
 
 export interface FaqEntry {
     question: string;
@@ -39,7 +39,7 @@ export const faqEntries = (): FaqEntry[] => {
     return [
         {
             question: `Who is ${NAME}?`,
-            answer: `${NAME} (${LEGAL_NAME}) is a ${JOB_TITLE} at ${CURRENT_ROLE.company}, based in Kolkata, India. He builds AI agents that act on real interfaces, the full stack systems that keep them reliable, and the product UI around them. He joined ${CURRENT_ROLE.company} after winning its Startupathon against 250+ builders, and is the creator of ${persistProductNames()}.`,
+            answer: `${NAME} (${LEGAL_NAME}) is a ${JOB_TITLE} at ${CURRENT_ROLE.company}, based in Kolkata, India. He builds AI agents that act on real interfaces, the full stack systems that keep them reliable, and the product UI around them. He joined ${CURRENT_ROLE.company} after winning its Startupathon against 250+ builders, and created ${companyProductNames()}.`,
         },
         {
             question: `What does ${NAME} do at ${CURRENT_ROLE.company}?`,
@@ -69,7 +69,7 @@ export const faqEntries = (): FaqEntry[] => {
         },
         {
             question: `Is ${NAME}'s work open source?`,
-            answer: `${openSource.length} of the ${PROJECTS.length} projects on his portfolio are open source, including ${openSource.slice(0, 4).map((p) => p.title).join(', ')}. He has ${GITHUB_STATS.publicRepos} public repositories and ${GITHUB_STATS.totalPRs} merged pull requests on GitHub. ${PROJECTS.filter((p) => !p.repoUrl).map((p) => p.title).join(' and ')} ${PROJECTS.filter((p) => !p.repoUrl).length === 1 ? 'is a' : 'are'} ${CURRENT_ROLE.company} product${PROJECTS.filter((p) => !p.repoUrl).length === 1 ? '' : 's'}, so the code is private.`,
+            answer: `${openSource.length} of the ${PROJECTS.length} projects on his portfolio are open source, including ${openSource.slice(0, 4).map((p) => p.title).join(', ')}. He has ${GITHUB_STATS.publicRepos} public repositories and ${GITHUB_STATS.totalPRs} merged pull requests on GitHub. The code for ${listFormat(PROJECTS.filter((p) => !p.repoUrl).map((p) => p.title))} is private.`,
             links: github ? [{ label: 'GitHub profile', href: github.url }] : undefined,
         },
         {

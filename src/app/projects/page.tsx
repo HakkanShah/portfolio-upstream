@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { Badge } from '@/components/ui/badge';
 import SubpageShell from '@/components/subpage-shell';
 import { PROJECTS } from '@/lib/data';
-import { CURRENT_ROLE, JOB_TITLE, NAME, PERSON_ID, SITE_URL, WEBSITE_ID, isPersistProduct, persistProductNames, projectListSchema, projectSlug, OG_IMAGE } from '@/lib/seo';
+import { CURRENT_ROLE, JOB_TITLE, NAME, PERSON_ID, SITE_URL, WEBSITE_ID, companyBadge, companyProducts, isCompanyProject, projectListSchema, projectSlug, OG_IMAGE } from '@/lib/seo';
 
 const TITLE = `Projects by ${NAME}`;
 const DESCRIPTION = `All ${PROJECTS.length} projects by ${NAME}, ${JOB_TITLE}: ${PROJECTS.slice(0, 4).map((p) => p.title).join(', ')} and more — AI agents, full stack web apps, Android and developer tools.`;
@@ -43,7 +43,7 @@ export default function ProjectsPage() {
                     Projects
                 </h1>
                 <p className="mt-4 max-w-2xl text-base sm:text-lg text-foreground/85">
-                    {PROJECTS.length} things {NAME} has built — from {persistProductNames()} at {CURRENT_ROLE.company} to
+                    {PROJECTS.length} things {NAME} has built — from company products like {companyProducts().slice(0, 2).map((p) => p.title).join(' and ')} to
                     the side projects he would still defend in an interview.
                 </p>
 
@@ -66,8 +66,8 @@ export default function ProjectsPage() {
                                 </div>
                                 <div className="flex flex-1 flex-col p-4">
                                     <h2 className="font-headline text-2xl tracking-wide text-primary">{project.title}</h2>
-                                    {isPersistProduct(project) ? (
-                                        <span className="mt-1 text-xs font-bold uppercase tracking-widest text-muted-foreground">Built at {CURRENT_ROLE.company}</span>
+                                    {isCompanyProject(project) ? (
+                                        <span className="mt-1 text-xs font-bold uppercase tracking-widest text-muted-foreground">Built for {companyBadge(project)}</span>
                                     ) : null}
                                     <p className="mt-2 flex-1 text-sm text-foreground/80">{project.description}</p>
                                     <div className="mt-3 flex flex-wrap gap-1.5">

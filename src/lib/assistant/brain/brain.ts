@@ -156,6 +156,7 @@ const CATEGORY_ASK: [RegExp, (project: ProjectEntry) => boolean, string][] = [
     [/\b(?:ai|llm|gen\s*ai)\s+(?:projects?|apps?|products?|builds?)\b/i, inCategory('AI apps'), 'AI projects'],
     // By tag, not category: Maro BC is an Android app filed under games.
     [/\b(?:android|mobile|phone)\s+(?:projects?|apps?|builds?)\b/i, (p) => p.tags.some((t) => /android|kotlin|react native|ios/i.test(t)), 'Android apps'],
+    [/\b3d\s+(?:design|web\s*design|websites?|web\s*work|work)\b/i, (p) => p.tags.some((t) => /3d web design/i.test(t)), '3D web design work'],
     [/\b(?:3d|games?)\s+(?:projects?|apps?|builds?)\b|\bhis\s+games?\b|\bgames?\s+he\s+(?:made|built)\b/i, inCategory('Games & 3D'), 'games and 3D projects'],
     [/\b(?:desktop|windows)\s+(?:projects?|apps?|tools?|builds?)\b/i, inCategory('Desktop apps'), 'desktop apps'],
     [/\bweb\s+(?:projects?|apps?|builds?)\b/i, inCategory('Web apps'), 'web apps'],

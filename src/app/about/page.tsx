@@ -15,8 +15,8 @@ import {
     PROFILE_PHOTO,
     SITE_URL,
     WEBSITE_ID,
-    persistProductNames,
-    persistProducts,
+    companyProductNames,
+    companyProducts,
     projectSlug,
 } from '@/lib/seo';
 
@@ -61,7 +61,7 @@ const proseSection = (heading: string): string[] => {
 export default function AboutPage() {
     const story = proseSection('Who I am');
     const beliefs = proseSection('Opinions and taste');
-    const products = persistProducts();
+    const products = companyProducts();
     const degree = EDUCATION[0];
     const [, ...earlierRoles] = EXPERIENCE;
 
@@ -72,7 +72,7 @@ export default function AboutPage() {
             .map((e) => ({ when: e.period, what: `${e.degree} — ${e.institution}`, detail: e.details })),
         { when: 'Before Persist', what: earlierRoles.map((r) => `${r.role}, ${r.company}`).join(' · '), detail: '' },
         { when: 'Feb 2026', what: `Won ${CURRENT_ROLE.company}'s Startupathon against 250+ builders and joined as a ${JOB_TITLE}`, detail: '' },
-        { when: 'Now', what: `Building ${persistProductNames()} at ${CURRENT_ROLE.company}`, detail: CURRENT_ROLE.details.achievements.slice(-1)[0] ?? '' },
+        { when: 'Now', what: `Building ${companyProductNames()}`, detail: CURRENT_ROLE.details.achievements.slice(-1)[0] ?? '' },
     ];
 
     const structuredData = {

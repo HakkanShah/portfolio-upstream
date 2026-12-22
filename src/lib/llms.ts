@@ -16,20 +16,21 @@ import {
     PUBLIC_EMAIL,
     SITE_URL,
     githubLine,
-    persistProductNames,
-    isPersistProduct,
+    companyNames,
+    companyProductNames,
+    isCompanyProject,
     projectSlug,
     skillsLine,
 } from '@/lib/seo';
 
 const projectLine = (p: (typeof PROJECTS)[number]) =>
-    `- [${p.title}](${SITE_URL}/projects/${projectSlug(p)}): ${p.description}${isPersistProduct(p) ? ` (built at ${CURRENT_ROLE.company})` : ''}`;
+    `- [${p.title}](${SITE_URL}/projects/${projectSlug(p)}): ${p.description}${isCompanyProject(p) ? ` (built for ${companyNames(p)})` : ''}`;
 
 export const llmsSummary = (): string =>
     [
         `# ${NAME}`,
         '',
-        `> ${NAME} (${LEGAL_NAME}) is a ${JOB_TITLE} at ${CURRENT_ROLE.company}, based in ${LOCATION}. He builds AI agents that act on real interfaces, the full stack systems behind them, and the product UI around them. Creator of ${persistProductNames()}.`,
+        `> ${NAME} (${LEGAL_NAME}) is a ${JOB_TITLE} at ${CURRENT_ROLE.company}, based in ${LOCATION}. He builds AI agents that act on real interfaces, the full stack systems behind them, and the product UI around them. Creator of ${companyProductNames()}.`,
         '',
         `Contact: ${PUBLIC_EMAIL}. Profiles: ${PROFILES.map((p) => `[${p.name}](${p.url})`).join(', ')}.`,
         '',

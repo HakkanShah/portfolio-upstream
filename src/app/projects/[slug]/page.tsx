@@ -17,7 +17,8 @@ import {
     WEBSITE_ID,
     featuredProjects,
     findProject,
-    isPersistProduct,
+    companyBadge,
+    isCompanyProject,
     projectSchema,
     projectSlug,
     projectUrl,
@@ -81,7 +82,7 @@ export default async function ProjectPage({ params }: { params: Promise<Params> 
     // The featured projects, not all twelve others: see featuredProjects().
     const others = featuredProjects().filter((p) => p !== project).slice(0, 4);
     const next = PROJECTS[(index + 1) % PROJECTS.length];
-    const persist = isPersistProduct(project);
+    const company = isCompanyProject(project);
     const url = projectUrl(project);
 
     const structuredData = {
@@ -129,7 +130,7 @@ export default async function ProjectPage({ params }: { params: Promise<Params> 
                     <div className="mt-6 grid gap-8 md:grid-cols-2 md:items-center">
                         <div>
                             <p className="inline-block rotate-[-1.5deg] border-2 border-foreground bg-[#FBDB0E] px-3 py-1 font-headline text-sm tracking-widest text-black shadow-[3px_3px_0_0_hsl(var(--foreground))]">
-                                {persist ? `Built at ${CURRENT_ROLE.company}` : 'Personal project'}
+                                {company ? `Built for ${companyBadge(project)}` : 'Personal project'}
                             </p>
                             <h1 className="mt-4 font-headline text-5xl sm:text-6xl md:text-7xl tracking-wider text-primary drop-shadow-[2px_2px_0_hsl(var(--foreground))]">
                                 {project.title}
