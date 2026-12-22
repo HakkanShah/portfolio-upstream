@@ -336,6 +336,19 @@ export type Experience = {
   /** Public proof of the role — rendered as a link button on the card. */
   profileUrl?: string;
   profileLabel?: string;
+  /** Shown instead of `company` where space allows ("Persist Ventures"). */
+  companyName?: string;
+  website?: string;
+  /** Square logo in /public/companies. */
+  logo?: string;
+  /** Real dates, e.g. "Nov 2025 – Apr 2026"; `period` stays "Present"/"Previous". */
+  dates?: string;
+  /** "Full-time · Remote", "Internship". */
+  kind?: string;
+  /** What he built there, shown as screenshots linking to the product. */
+  built?: { title: string; href: string; image: string; note: string }[];
+  /** Headline numbers, only ones the role's achievements back up. */
+  stats?: { value: string; label: string }[];
   details: {
     overview: string;
     responsibilities: string[];
@@ -355,6 +368,21 @@ export const EXPERIENCE: Experience[] = [
     reality: "Won a build competition against 250+ people, turned down two campus placements, and now I ship agents that browse the internet better than I do. No safety net, no complaints — mostly I just argue with a DOM tree until it obeys.",
     profileUrl: 'https://hakkan.persist.org',
     profileLabel: 'Persist Profile',
+    companyName: 'Persist Ventures',
+    website: 'https://persist.org',
+    logo: '/companies/persist.png',
+    dates: 'Feb 2026 – Present',
+    kind: 'Full-time · Remote',
+    built: [
+      { title: 'OHMSchool', href: '/projects/ohmschool', image: '/project-images/ohmschool.png', note: 'Adaptive K-12 learning' },
+      { title: 'Launch A Startup', href: '/projects/launch-a-startup', image: '/project-images/launch-a-startup.jpg', note: 'Product to launched business' },
+      { title: 'AURA', href: '/projects/aura', image: '/project-images/aura.png', note: 'Desktop AI agent' },
+    ],
+    stats: [
+      { value: '250+', label: 'builders beaten at Startupathon' },
+      { value: '2', label: 'live products in 5 months' },
+      { value: 'v0.2', label: 'AURA open beta' },
+    ],
     details: {
       overview: 'Persist funds overlooked builders to become founders. As one of the Persistians, I own products from empty repo to production — model behaviour, backend, and UI treated as one single thing. Two live products in the first five months.',
       responsibilities: [
@@ -391,6 +419,14 @@ export const EXPERIENCE: Experience[] = [
   {
     role: 'Full Stack Developer Intern',
     company: 'UDRCRAFTS INDIA PVT. LTD.',
+    companyName: 'UdrCrafts India',
+    website: 'https://www.udrcrafts.com',
+    logo: '/companies/udrcrafts.png',
+    dates: 'Nov 2025 – Apr 2026',
+    kind: 'Internship',
+    built: [
+      { title: 'UdrCrafts Marketplace', href: 'https://www.udrcrafts.com', image: '/experience/udrcrafts-marketplace.jpg', note: 'Full-stack e-commerce: catalogue, search, cart, payments' },
+    ],
     period: 'Previous',
     description: 'Developed full-stack solutions, handling both frontend interfaces and backend logic to deliver robust web products.',
     reality: "Honestly? It's mostly me fighting with CSS to center things while simultaneously praying the database doesn't catch fire. Full stack means full responsibility for the mess.",
@@ -431,6 +467,13 @@ export const EXPERIENCE: Experience[] = [
   {
     role: 'React and NextJS Developer Intern',
     company: 'AIKing Solutions',
+    website: 'https://aikingsolutions.com',
+    logo: '/companies/aiking.png',
+    dates: 'Nov 2025 – Jan 2026',
+    kind: 'Internship',
+    built: [
+      { title: 'JobForm Automator', href: 'https://jobformautomator.com', image: '/experience/jobform-automator.jpg', note: 'AI career coach: auto-apply, résumé writing, mock interviews' },
+    ],
     period: 'Previous',
     description: 'Working on cutting-edge web applications using React and Next.js, focusing on performance optimization and modern UI/UX practices.',
     reality: "React state management is my personal hell. Also, teaching an AI to interview people is harder than it sounds—mostly it just wants to take over the world or hallucinate.",
@@ -438,6 +481,7 @@ export const EXPERIENCE: Experience[] = [
     details: {
       overview: 'Built an AI-powered voice/video-driven mock interview system enabling users to practice interviews with real-time AI feedback.',
       responsibilities: [
+        'Contributed to JobForm Automator (jobformautomator.com), AIKing\'s AI career coach that auto-applies to jobs, writes résumés and runs mock interviews',
         'Designed and implemented seamless AI interviewer and user communication system',
         'Developed dynamic question and cross-question generation algorithms',
         'Enhanced AI interviewer voice to sound more human-like, similar to Gemini and other advanced AI models',

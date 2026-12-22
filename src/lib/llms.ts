@@ -69,7 +69,8 @@ export const llmsFull = (): string =>
         '## Experience',
         '',
         ...EXPERIENCE.flatMap((role) => [
-            `### ${role.role} — ${role.company} (${role.period})`,
+            `### ${role.role} — ${role.companyName ?? role.company} (${role.dates ?? role.period})${role.website ? ` · ${role.website}` : ''}`,
+            ...(role.built?.length ? ['', `Built there: ${role.built.map((b) => `${b.title} (${b.href.startsWith('/') ? SITE_URL + b.href : b.href})`).join(', ')}.`] : []),
             '',
             role.details.overview,
             '',

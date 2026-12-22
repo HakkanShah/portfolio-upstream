@@ -408,7 +408,7 @@ const experienceCards = (): KnowledgeCard[] => {
         aliases: [normalize(role.company), normalize(role.company).split(' ')[0], normalize(role.role)],
         keywords: [...role.details.technologies, 'experience', 'work', 'job', 'company', 'role'],
         body: [
-            `**${role.role}** at **${role.company}** (${role.period})`,
+            `**${role.role}** at **${role.company}** (${role.dates ?? role.period})`,
             '',
             role.details.overview,
             '',
@@ -417,7 +417,7 @@ const experienceCards = (): KnowledgeCard[] => {
             '',
             `**Stack:** ${role.details.technologies.join(', ')}`,
         ].join('\n'),
-        speak: `${role.role} at ${role.company}, ${role.period}. ${role.details.overview}`,
+        speak: `${role.role} at ${role.company}, ${role.dates ?? role.period}. ${role.details.overview}`,
         section: 'experience',
         actions: role.profileUrl
             ? [{ type: 'open_url', url: role.profileUrl, label: role.profileLabel ?? 'See the proof' }]
@@ -436,9 +436,9 @@ const experienceCards = (): KnowledgeCard[] => {
         body: [
             `${OWNER.firstName}'s roles, most recent first:`,
             '',
-            ...EXPERIENCE.map((role) => `• **${role.role}** at **${role.company}** (${role.period}) — ${role.description}`),
+            ...EXPERIENCE.map((role) => `• **${role.role}** at **${role.company}** (${role.dates ?? role.period}) — ${role.description}`),
         ].join('\n'),
-        speak: `${EXPERIENCE.map((role) => `${role.role} at ${role.company}, ${role.period}`).join('. ')}.`,
+        speak: `${EXPERIENCE.map((role) => `${role.role} at ${role.company}, ${role.dates ?? role.period}`).join('. ')}.`,
         section: 'experience',
         chips: [`What does he do at ${CURRENT_ROLE.company}?`, 'His projects', 'Is he open to work?'],
         weight: 1.1,

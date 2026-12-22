@@ -407,7 +407,7 @@ export const countAnswer = (topic: Analysis['countTopic']): BrainAnswer => {
         case 'experience':
             return answer(
                 'count:experience',
-                `**${roleCountLabel()}** — ${EXPERIENCE.map((role) => `${role.role} at ${shortCompany(role.company)} (${role.period.toLowerCase()})`).join(', ')}.`,
+                `**${roleCountLabel()}** — ${EXPERIENCE.map((role) => `${role.role} at ${shortCompany(role.company)} (${role.dates ?? role.period.toLowerCase()})`).join(', ')}.`,
                 { chips: [...roleChips(), 'Is he open to work?'] }
             );
         case 'prs':
@@ -547,7 +547,7 @@ export const experienceAnswer = (role: ExperienceEntry, aspect: Aspect): BrainAn
     return answer(
         'experience:detail',
         [
-            `**${role.role}** at **${role.company}** — ${role.period}`,
+            `**${role.role}** at **${role.company}** — ${role.dates ?? role.period}`,
             '',
             role.details.overview,
             '',
@@ -557,7 +557,7 @@ export const experienceAnswer = (role: ExperienceEntry, aspect: Aspect): BrainAn
             `**Stack:** ${role.details.technologies.join(', ')}`,
         ].join('\n'),
         {
-            speak: `${role.role} at ${role.company}, ${role.period}. ${role.details.overview} He worked with ${role.details.technologies.slice(0, 4).join(', ')}.`,
+            speak: `${role.role} at ${role.company}, ${role.dates ?? role.period}. ${role.details.overview} He worked with ${role.details.technologies.slice(0, 4).join(', ')}.`,
             actions: [{ type: 'navigate', target: 'experience' }],
             chips: ['His other roles', 'What tech did he use there?', 'Is he open to work?'],
         }
@@ -677,7 +677,7 @@ export const listingAnswer = (topic: Analysis['listingTopic']): BrainAnswer => {
                     `${OWNER.firstName}'s experience — **${roleCountLabel()}**, most recent first:`,
                     '',
                     ...EXPERIENCE.map(
-                        (role) => `• **${role.role}** at **${role.company}** (${role.period}) — ${role.description}`
+                        (role) => `• **${role.role}** at **${role.company}** (${role.dates ?? role.period}) — ${role.description}`
                     ),
                 ].join('\n'),
                 {

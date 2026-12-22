@@ -66,9 +66,19 @@ export default function ExperiencePage() {
                             <article key={role.company} className="rounded-lg border-4 border-foreground bg-background p-5 sm:p-6 shadow-[4px_4px_0_0_hsl(var(--foreground))]">
                                 <header className="flex flex-wrap items-baseline justify-between gap-2">
                                     <h3 className="font-headline text-2xl sm:text-3xl tracking-wide">
-                                        {role.role} <span className="text-primary">@ {role.company}</span>
+                                        {role.role}{' '}
+                                        <span className="text-primary">
+                                            @{' '}
+                                            {role.website ? (
+                                                <a href={role.website} target="_blank" rel="noopener noreferrer" className="hover:underline underline-offset-4">
+                                                    {role.companyName ?? role.company}
+                                                </a>
+                                            ) : (
+                                                role.companyName ?? role.company
+                                            )}
+                                        </span>
                                     </h3>
-                                    <span className="font-bold text-muted-foreground">{role.period}</span>
+                                    <span className="font-bold text-muted-foreground">{[role.kind, role.dates ?? role.period].filter(Boolean).join(' · ')}</span>
                                 </header>
                                 <p className="mt-3 text-foreground/85">{role.details.overview}</p>
 
