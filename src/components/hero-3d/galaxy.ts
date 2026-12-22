@@ -1,6 +1,6 @@
 import * as THREE from 'three';
-import { makeStage, h, headlineFont, optimized, isLight } from './stage';
-import type { Scene } from './types';
+import { makeStage, headlineFont, optimized, isLight } from './stage';
+import type { Say, Scene } from './types';
 
 export type GalaxyProject = { title: string; slug: string; note: string; thumbnail: string };
 
@@ -13,7 +13,7 @@ type Card = THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial> & {
  * The cards always face the camera. Drag to spin it (with inertia); tap a card
  * to open it.
  */
-export function mountGalaxy(el: HTMLElement, { projects, onOpen }: { projects: GalaxyProject[]; onOpen: (slug: string) => void }): Scene {
+export function mountGalaxy(el: HTMLElement, { projects, onOpen, say }: { projects: GalaxyProject[]; onOpen: (slug: string) => void; say: Say }): Scene {
   const S = makeStage(el, { fov: 38 });
   const { scene, camera, renderer } = S;
   camera.position.set(0, 3.2, 12.5);
@@ -83,23 +83,15 @@ export function mountGalaxy(el: HTMLElement, { projects, onOpen }: { projects: G
     return m;
   });
 
-  // --- The opened card
-  const hint = S.add(h('div', { class: 'h3d-hint' }));
-  hint.innerHTML = '<span>Drag to spin</span><span>Tap a card to open it</span>';
-  let overlay: HTMLDivElement | null = null;
-  const close = () => { overlay?.remove(); overlay = null; };
-  function open(card: Card) {
-    close();
+  // --- Picking a card: the first tap brings it forward and puts it in the
+  // caption under the galaxy; a second tap (or the caption's link) opens it.
+  // Nothing is drawn over the galaxy itself.
+  let picked: Card | null = null;
+  function pick(card: Card | null) {
+    picked = card;
+    if (!card) { say(null); return; }
     const d = card.userData;
-    overlay = S.add(h('div', { class: 'h3d-card', role: 'dialog', 'aria-label': d.title }));
-    overlay.append(h('h3', {}, d.title), h('p', {}, d.note));
-    const row = overlay.appendChild(h('div', { class: 'h3d-row' }));
-    const a = row.appendChild(h('a', { href: `/projects/${d.slug}` }, 'Open project'));
-    a.addEventListener('click', (e) => { e.preventDefault(); onOpen(d.slug); });
-    const x = row.appendChild(h('button', { type: 'button', class: 'ghost' }, 'Close'));
-    x.addEventListener('click', close);
-    overlay.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
-    a.focus({ preventScroll: true });
+    say({ title: d.title, text: d.note, link: { label: 'Open project →', run: () => onOpen(d.slug) } });
   }
 
   // --- Drag to spin, tap to open
@@ -116,8 +108,8 @@ export function mountGalaxy(el: HTMLElement, { projects, onOpen }: { projects: G
   S.on(renderer.domElement, 'pointerup', () => {
     if (drag && !drag.moved) {
       ray.setFromCamera(S.pointer, camera);
-      const hit = ray.intersectObjects(cards)[0];
-      if (hit) open(hit.object as Card); else close();
+      const card = (ray.intersectObjects(cards)[0]?.object as Card | undefined) ?? null;
+      if (card && card === picked) onOpen(card.userData.slug); else pick(card);
     }
     drag = null;
   });
@@ -143,16 +135,17 @@ export function mountGalaxy(el: HTMLElement, { projects, onOpen }: { projects: G
       v.x += galaxy.position.x;
       m.position.copy(v);
       m.quaternion.copy(camera.quaternion);
-      d.scale += ((m === hover ? 1.18 : 1) - d.scale) * 0.15;
+      d.scale += ((m === picked ? 1.3 : m === hover ? 1.15 : 1) - d.scale) * 0.15;
       m.scale.setScalar(d.scale);
       // Cards passing behind the core fade back.
-      m.material.opacity = THREE.MathUtils.clamp(0.45 + (v.z + 2) * 0.18, 0.45, 1);
-      m.renderOrder = Math.round(v.z * 10) + 100;
+      m.material.opacity = m === picked ? 1 : THREE.MathUtils.clamp(0.45 + (v.z + 2) * 0.18, 0.45, 1);
+      m.renderOrder = m === picked ? 10000 : Math.round(v.z * 10) + 100;
+      m.material.depthTest = m !== picked;   // the picked card is never hidden behind another
     }
   });
 
   return {
-    get busy() { return !!overlay; },
+    busy: false,
     dispose() { images.forEach((im) => { im.onload = null; im.src = ''; }); S.dispose(); },
   };
 }

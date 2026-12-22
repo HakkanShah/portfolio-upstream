@@ -8,7 +8,7 @@ import { PROJECTS, SKILLS } from '@/lib/data';
 import { projectSlug } from '@/lib/seo';
 import { track } from '@/lib/analytics/track';
 import type { Dust } from './dust';
-import type { Scene, SceneKey, SkillFace } from './types';
+import type { Caption, Control, Say, Scene, SceneKey, SkillFace } from './types';
 
 /**
  * The hero's 3D panel. Four scenes (the core, a galaxy of projects, a Rubik's
@@ -46,7 +46,8 @@ export default function HeroStage({ onResume }: { onResume: () => void }) {
   const trackRef = useRef<HTMLDivElement>(null);
   const jumpRef = useRef<(i: number) => void>(() => {});
   const [idx, setIdx] = useState(0);
-  const [playing, setPlaying] = useState(false);
+  const [caption, setCaption] = useState<Caption | null>(null);
+  const [controls, setControls] = useState<Control[]>([]);
   const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState(false);
   const [touchFirst, setTouchFirst] = useState(false);
@@ -81,11 +82,17 @@ export default function HeroStage({ onResume }: { onResume: () => void }) {
     // Each scene's code is its own chunk; import() caches, so warming one
     // early makes the real mount instant.
     const code = { galaxy: () => import('./galaxy'), cube: () => import('./cube'), desk: () => import('./desk') };
+    // Each mounted scene gets its own say(); once it is replaced, its calls
+    // (a blur on dispose, say) are ignored.
+    let mountId = 0;
+    const sayFor = (): Say => { const id = ++mountId; return (c) => { if (alive && id === mountId) setCaption(c); }; };
+    const clearCaption = () => { mountId++; setCaption(null); setControls([]); };
+
     // Loading the code can overlap the dust's flow; mounting waits for it.
     const load: Record<Exclude<SceneKey, 'core'>, () => Promise<() => Scene>> = {
-      galaxy: async () => { const m = await code.galaxy(); return () => m.mountGalaxy(sceneEl, { projects: GALAXY, onOpen: (slug) => routerRef.current.push(`/projects/${slug}`) }); },
-      cube: async () => { const m = await code.cube(); return () => m.mountCube(sceneEl, { faces: FACES }); },
-      desk: async () => { const m = await code.desk(); return () => m.mountDesk(sceneEl, { sections: SECTIONS, actions }); },
+      galaxy: async () => { const m = await code.galaxy(); return () => m.mountGalaxy(sceneEl, { projects: GALAXY, onOpen: (slug) => routerRef.current.push(`/projects/${slug}`), say: sayFor() }); },
+      cube: async () => { const m = await code.cube(); return () => m.mountCube(sceneEl, { faces: FACES, say: sayFor() }); },
+      desk: async () => { const m = await code.desk(); return () => m.mountDesk(sceneEl, { sections: SECTIONS, actions, say: sayFor() }); },
     };
     const warmed = new Set<SceneKey>();
     const warm = (k: SceneKey) => { if (k === 'core' || warmed.has(k)) return; warmed.add(k); void code[k]().catch(() => {}); };
@@ -94,7 +101,7 @@ export default function HeroStage({ onResume }: { onResume: () => void }) {
      *  shaped like it, the dust flows into the next one's shape, and it takes over. */
     async function go(i: number) {
       if (!dust) return;
-      switching = true; at = i; setIdx(i);
+      switching = true; at = i; setIdx(i); clearCaption();
       const next = ORDER[i], flow = reduced ? 0.01 : FLOW;
       if (mode !== 'core') {
         dust.setPaused(false); dust.set(mode);
@@ -112,6 +119,7 @@ export default function HeroStage({ onResume }: { onResume: () => void }) {
           if (!alive) return;
           sceneEl.replaceChildren();
           scene = mount();
+          setControls(scene.controls ?? []);
           await wait(80);
           show(sceneEl, true); show(dustEl, false);
           setTimeout(() => { if (mode === next) dust?.setPaused(true); }, 500);   // hidden dust stops drawing
@@ -157,7 +165,7 @@ export default function HeroStage({ onResume }: { onResume: () => void }) {
     function tick(now: number) {
       const dt = Math.min((now - last) / 1000, 0.1); last = now;
       const p = isPlaying();
-      if (p !== wasPlaying) { wasPlaying = p; setPlaying(p); stage.classList.toggle('is-playing', p); }
+      if (p !== wasPlaying) { wasPlaying = p; stage.classList.toggle('is-playing', p); }
       if (dust && !switching && onScreen && !document.hidden && !p && !reduced) {
         progress += dt / SECONDS;
         // The core spells the name halfway through its turn.
@@ -189,7 +197,8 @@ export default function HeroStage({ onResume }: { onResume: () => void }) {
       if (scene && !switching && mode !== 'core') {
         const k = mode;
         scene.dispose(); scene = null;
-        void load[k]().then((mount) => { if (alive && mode === k && !switching) { sceneEl.replaceChildren(); scene = mount(); } });
+        clearCaption();
+        void load[k]().then((mount) => { if (alive && mode === k && !switching) { sceneEl.replaceChildren(); scene = mount(); setControls(scene.controls ?? []); } });
       }
     });
     themeWatch.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
@@ -225,14 +234,24 @@ export default function HeroStage({ onResume }: { onResume: () => void }) {
     };
   }, []);
 
-  const invite = touchFirst ? 'Touch it to play' : 'Hover to play with it';
+  // What to try in each scene, shown under the 3D (never on top of it).
+  const HINTS: Record<SceneKey, string> = {
+    core: touchFirst ? 'Touch the dust to scatter it · tap to morph it' : 'Move through the dust to scatter it · click to morph it',
+    galaxy: touchFirst ? 'Drag to spin · tap a card to see the project' : 'Drag to spin · click a card to see the project',
+    cube: touchFirst ? 'Drag to spin · tap a face to see that stack' : 'Drag to spin · click a face to see that stack',
+    desk: touchFirst ? 'Tap the desk and type a command' : 'Click the desk and type a command',
+  };
+  const link = (label: string, run: () => void) => (
+    <button key={label} type="button" onClick={run} className="h3d-link">{label}</button>
+  );
+  const key = ORDER[idx];
   return (
     <div className="w-full">
       <div
         ref={stageRef}
         role="region"
         aria-label="Interactive 3D showcase. It plays by itself; hover or touch it to play, or pick a scene below."
-        className="h3d no-custom-cursor relative w-full h-[clamp(320px,92vw,440px)] lg:h-[clamp(460px,64vh,600px)]"
+        className="h3d no-custom-cursor relative w-full h-[clamp(320px,92vw,440px)] lg:h-[clamp(440px,60vh,580px)]"
       >
         <div ref={sceneRef} className="h3d-layer" data-on="0" />
         <div ref={dustRef} className="h3d-layer" />
@@ -240,12 +259,33 @@ export default function HeroStage({ onResume }: { onResume: () => void }) {
         {failed && (
           <Image src={heroPhoto} alt="Hakkan Shah" fill sizes="(max-width: 1024px) 92vw, 560px" className="object-cover rounded-2xl border-4 border-foreground" placeholder="blur" />
         )}
-        {ready && !playing && <div className="h3d-invite" aria-hidden="true"><span>{invite}</span></div>}
       </div>
+
+      {/* One line under the 3D: what to try, or what was just tapped, plus the
+          scene's own controls. Two lines tall at most, so nothing below jumps. */}
+      {!failed && (
+        <div className="h3d-caption mt-2 min-h-[3.75rem] px-2 flex flex-col items-center justify-center text-center" aria-live="polite">
+          {caption && (caption.title || caption.link || controls.length > 0) ? (
+            <>
+              <div className="flex flex-wrap items-baseline justify-center gap-x-4 gap-y-1">
+                {caption.title && <span className="font-headline text-lg sm:text-xl tracking-wider text-foreground">{caption.title}</span>}
+                {caption.link && link(caption.link.label, caption.link.run)}
+                {controls.map((c) => link(c.label, c.run))}
+              </div>
+              <p className="text-sm text-muted-foreground line-clamp-2 max-w-xl">{caption.text}</p>
+            </>
+          ) : (
+            <div className="flex flex-wrap items-baseline justify-center gap-x-4 gap-y-1">
+              <p className="text-sm text-muted-foreground">{caption?.text ?? (ready ? HINTS[key] : '')}</p>
+              {controls.map((c) => link(c.label, c.run))}
+            </div>
+          )}
+        </div>
+      )}
 
       {/* Where the show is, and a way to jump: each label goes straight to that scene. */}
       {!failed && (
-        <div ref={trackRef} className="h3d-track mt-4 flex gap-2 sm:gap-3" role="group" aria-label="Choose a 3D scene">
+        <div ref={trackRef} className="h3d-track mt-1 flex gap-2 sm:gap-3" role="group" aria-label="Choose a 3D scene">
           {ORDER.map((k, i) => (
             <button
               key={k}

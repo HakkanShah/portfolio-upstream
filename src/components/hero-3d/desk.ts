@@ -1,13 +1,13 @@
 import * as THREE from 'three';
 import { makeStage, h } from './stage';
-import type { DeskActions, Scene } from './types';
+import type { DeskActions, Say, Scene } from './types';
 
 /**
  * A toon-shaded desk with comic ink outlines. The monitor's screen is a canvas
  * texture holding a real terminal: click (or tap) the desk and type. Left
  * alone, it types a few commands itself.
  */
-export function mountDesk(el: HTMLElement, { sections, actions }: { sections: string[]; actions: DeskActions }): Scene {
+export function mountDesk(el: HTMLElement, { sections, actions, say: caption }: { sections: string[]; actions: DeskActions; say: Say }): Scene {
   const S = makeStage(el, { fov: 34 });
   const { scene, camera, renderer } = S;
 
@@ -119,9 +119,6 @@ export function mountDesk(el: HTMLElement, { sections, actions }: { sections: st
 
   // --- Typing: a hidden input, so phones get their keyboard. A click or tap
   // anywhere on the desk focuses it.
-  const hint = S.add(h('div', { class: 'h3d-hint' }));
-  const idleHint = `<span>${S.coarse ? 'Tap' : 'Click'} the desk and type a command</span>`;
-  hint.innerHTML = idleHint;
   const field = S.add(h('input', {
     type: 'text', class: 'h3d-field', 'aria-label': 'Terminal: type a command, like help', autocomplete: 'off',
     autocapitalize: 'off', autocorrect: 'off', spellcheck: 'false', enterkeyhint: 'go', maxlength: '44',
@@ -129,8 +126,8 @@ export function mountDesk(el: HTMLElement, { sections, actions }: { sections: st
   let live = false;
   const past: string[] = [];
   let back = 0;
-  S.on(field, 'focus', () => { live = true; stopDemo(); input = field.value; hint.innerHTML = '<span>Type a command, then Enter · try <b>help</b></span>'; });
-  S.on(field, 'blur', () => { live = false; hint.innerHTML = idleHint; });
+  S.on(field, 'focus', () => { live = true; stopDemo(); input = field.value; caption({ text: S.coarse ? 'Type a command and press Go · try help' : 'Type a command, then Enter · try help · Tab completes' }); });
+  S.on(field, 'blur', () => { live = false; caption(null); });
   S.on(field, 'input', () => { input = field.value; });
   S.on(field, 'keydown', (e) => {
     if (e.key === 'Enter') { if (field.value.trim()) past.push(field.value); back = 0; run(field.value); field.value = ''; }
