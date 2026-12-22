@@ -74,8 +74,9 @@ html {
     @apply bg-background text-foreground;
     background-image: radial-gradient(hsl(var(--foreground) / 0.05) 1px, transparent 1px);
     background-size: 8px 8px;
-    /* Smooth page load */
-    animation: fadeIn 0.3s ease-out;
+    /* No fade-in on load: the browser doesn't count anything first painted
+       at opacity 0 as the page's main paint, so a body fade made the hero's
+       text invisible to that metric and pushed it seconds later. */
   }
   
   /* GPU acceleration for common animated elements */
@@ -380,4 +381,118 @@ html.reveal-ready [data-reveal][data-revealed] {
   html.reveal-ready [data-reveal]:not([data-revealed]) { opacity: 1; transform: none; }
   html.reveal-ready [data-reveal][data-revealed],
   .hero-letter { animation: none; }
+}
+
+/* ── Hero 3D ───────────────────────────────────────────────────────────────
+   No box: the scenes sit straight on the page. Their edges fade out, so
+   anything that reaches the side of the canvas dissolves instead of being cut
+   off in a straight line. The scenes build their overlay controls as plain
+   DOM (they live outside React), so those are styled here. */
+.h3d {
+  isolation: isolate;
+  color: #fffdf5;
+  -webkit-tap-highlight-color: transparent;
+}
+.h3d-layer { position: absolute; inset: 0; transition: opacity 0.45s ease; }
+.h3d-layer[data-on="0"] { opacity: 0; pointer-events: none; }
+.h3d-layer[data-on="0"] :is(.h3d-hint, .h3d-ui, .h3d-bubble, .h3d-card) { display: none; }
+.h3d canvas {
+  display: block; width: 100%; height: 100%; outline: none; touch-action: pan-y;
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 7%, #000 93%, transparent), linear-gradient(to bottom, transparent, #000 7%, #000 93%, transparent);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(to right, transparent, #000 7%, #000 93%, transparent), linear-gradient(to bottom, transparent, #000 7%, #000 93%, transparent);
+  mask-composite: intersect;
+}
+
+/* While nothing has loaded: a soft red glow where the core will be. */
+.h3d-loading {
+  position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(circle at 50% 50%, rgba(223, 38, 38, 0.22), transparent 38%);
+  animation: h3d-breathe 2.4s ease-in-out infinite;
+}
+@keyframes h3d-breathe { 50% { opacity: 0.45; transform: scale(0.94); } }
+
+.h3d-hint, .h3d-invite {
+  position: absolute; left: 12px; right: 12px; bottom: 12px; z-index: 2;
+  display: flex; flex-wrap: wrap; gap: 6px; pointer-events: none;
+}
+.h3d-hint { opacity: 0; transform: translateY(4px); transition: opacity 0.25s, transform 0.25s; }
+.h3d.is-playing .h3d-hint { opacity: 1; transform: none; }
+.h3d-hint span, .h3d-invite span {
+  font: 600 12.5px/1 var(--font-comic-neue), system-ui, sans-serif;
+  background: rgba(18, 17, 16, 0.85); border: 1px solid #3a3633; color: #fffdf5;
+  padding: 6px 10px; border-radius: 999px;
+}
+.h3d-hint b { color: #4ade80; }
+.h3d-invite { animation: h3d-in 0.4s ease both; }
+.h3d-invite span { border-color: #fffdf5; }
+@keyframes h3d-in { from { opacity: 0; transform: translateY(4px); } }
+
+.h3d-ui { position: absolute; right: 12px; top: 12px; z-index: 3; display: flex; gap: 8px; align-items: center; }
+.h3d-ui button, .h3d-card a, .h3d-card button {
+  font: 400 17px/1 var(--font-bangers), Impact, sans-serif; letter-spacing: 0.06em;
+  min-height: 40px; padding: 9px 13px 7px; border-radius: 8px;
+  border: 2px solid #fffdf5; background: #1b1918; color: #fffdf5; cursor: pointer;
+  transition: background-color 0.15s, transform 0.1s;
+}
+.h3d-ui button:hover, .h3d-card a { background: #df2626; }
+.h3d-ui button:active, .h3d-card a:active, .h3d-card button:active { transform: translate(1px, 1px); }
+.h3d-tag {
+  font: 600 12px/1 var(--font-comic-neue), system-ui, sans-serif;
+  background: rgba(18, 17, 16, 0.8); border: 1px solid #3a3633; padding: 7px 9px; border-radius: 999px;
+}
+.h3d :focus-visible { outline: 3px solid #fbdb0e; outline-offset: 2px; }
+
+/* The opened project, and the tapped skill face. */
+.h3d-card {
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 4;
+  width: min(340px, calc(100% - 32px)); padding: 16px;
+  background: #1b1918; border: 2px solid #fffdf5; border-radius: 14px; box-shadow: 5px 5px 0 #df2626;
+  animation: h3d-pop 0.22s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+.h3d-card h3 { margin: 0; font: 400 26px/1.05 var(--font-bangers), Impact, sans-serif; letter-spacing: 0.05em; }
+.h3d-card p {
+  margin: 8px 0 14px; font-size: 14px; line-height: 1.45; color: #d6d3d1;
+  display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden;
+}
+.h3d-card .h3d-row { display: flex; gap: 10px; }
+.h3d-card a { text-decoration: none; display: inline-flex; align-items: center; }
+.h3d-card button { background: transparent; }
+@keyframes h3d-pop { from { opacity: 0; transform: translate(-50%, -46%) scale(0.92); } }
+
+.h3d-bubble {
+  position: absolute; left: 12px; top: 12px; z-index: 3; max-width: min(300px, calc(100% - 24px));
+  display: flex; flex-wrap: wrap; gap: 5px; padding: 10px 12px;
+  background: rgba(27, 25, 24, 0.92); border: 2px solid #fffdf5; border-radius: 12px; box-shadow: 4px 4px 0 #df2626;
+  animation: h3d-in 0.25s ease both;
+}
+.h3d-bubble b { width: 100%; font: 400 20px/1 var(--font-bangers), Impact, sans-serif; letter-spacing: 0.05em; margin-bottom: 3px; }
+.h3d-bubble span { font-size: 12px; font-weight: 600; padding: 3px 8px; border-radius: 999px; background: #2b2725; }
+/* Phones: the cube's buttons sit top-right, so the bubble moves to the bottom. */
+@media (max-width: 640px) {
+  .h3d-bubble { top: auto; bottom: 48px; }
+  .h3d-ui button { min-height: 38px; padding: 8px 11px 6px; font-size: 15px; }
+}
+
+/* The hidden field the desk types into (it opens the phone keyboard).
+   16px stops iOS zooming in on focus. */
+.h3d-field { position: absolute; left: 0; top: 0; width: 1px; height: 1px; opacity: 0; border: 0; padding: 0; font-size: 16px; pointer-events: none; }
+
+/* Progress and jump strip under the panel. */
+.h3d-seg {
+  flex: 1; min-width: 0; min-height: 44px; display: flex; flex-direction: column; justify-content: center; gap: 7px;
+  background: none; border: 0; padding: 4px 2px; cursor: pointer; color: hsl(var(--muted-foreground));
+}
+.h3d-seg:disabled { cursor: default; }
+.h3d-seg i { display: block; height: 4px; border-radius: 4px; background: hsl(var(--foreground) / 0.15); overflow: hidden; }
+.h3d-seg i::after { content: ''; display: block; height: 100%; width: 0; background: hsl(var(--primary)); border-radius: inherit; }
+.h3d-seg i[data-state="on"]::after { width: calc(var(--p, 0) * 100%); }
+.h3d-seg i[data-state="done"]::after { width: 100%; opacity: 0.35; }
+.h3d-seg span { font: 400 16px/1 var(--font-bangers), Impact, sans-serif; letter-spacing: 0.08em; transition: color 0.2s; }
+.h3d-seg[aria-pressed="true"] span { color: hsl(var(--foreground)); }
+.h3d-seg:not(:disabled):hover span { color: hsl(var(--primary)); }
+.h3d-seg:focus-visible { outline: 3px solid hsl(var(--primary)); outline-offset: 2px; border-radius: 6px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .h3d-loading, .h3d-invite, .h3d-card, .h3d-bubble { animation: none; }
 }
