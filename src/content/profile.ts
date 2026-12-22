@@ -85,8 +85,6 @@ source is on my GitHub. Things worth pointing people at —
   - There's a working terminal in the hero section. Real commands: help, ls,
     cd <section>, whoami, resume, github, linkedin, email, game, clear. Tab
     auto-completes, arrow keys walk history. Ctrl+\` opens it.
-  - Clicking my profile photo opens a Game Hub with actual playable minigames —
-    Flappy Hakkan, Snake, Pong, Tic-Tac-Toe, Memory Match and a jigsaw puzzle.
   - There's a live GitHub contribution calendar in the GitHub section.
   - The resume button opens a preview, and the offer letters for my past
     internships are viewable from the experience section.
