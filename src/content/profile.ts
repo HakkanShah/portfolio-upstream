@@ -112,7 +112,7 @@ A: A desktop agent you talk or type to, that drives your actual computer through
 
 Q: Which project should I look at first?
 A: OHMSchool and AURA — those are the Persist products with real users. After
-   that, Commit Habit, MockHick and Throughput are the personal projects I'd
+   that, Commit Habit and Throughput are the personal projects I'd
    actually defend in an interview.
 
 Q: What about the older projects on here?

@@ -68,13 +68,23 @@ export const findProject = (slug: string): Project | undefined => PROJECTS.find(
 export const FEATURED_PROJECT_COUNT = 5;
 export const featuredProjects = () => PROJECTS.slice(0, FEATURED_PROJECT_COUNT);
 
-/** Projects built at Persist rather than on his own. */
-const PERSIST_PRODUCTS = new Set(['OHMSchool', 'AURA']);
-export const isPersistProduct = (project: Project) => PERSIST_PRODUCTS.has(project.title);
+export const listFormat = (items: string[]) =>
+    new Intl.ListFormat('en', { style: 'long', type: 'conjunction' }).format(items);
+
+/** The companies a project was built for (data.ts `companies`); none means personal. */
+export const companiesOf = (project: Project): string[] => project.companies ?? [];
+export const isCompanyProject = (project: Project) => companiesOf(project).length > 0;
+/** "Persist Ventures × Vital Ventures", for badges. */
+// Non-breaking spaces inside each name, so a narrow screen breaks between
+// companies, never in the middle of one ("Vital / Ventures").
+export const companyBadge = (project: Project) =>
+    companiesOf(project).map((name) => name.replace(/ /g, '\u00a0')).join(' × ');
+/** "Persist Ventures and Vital Ventures", for sentences. */
+export const companyNames = (project: Project) => listFormat(companiesOf(project));
 
 /** "Creator of OHMSchool and AURA": the products he leads at Persist. */
-export const persistProducts = () => PROJECTS.filter(isPersistProduct);
-export const persistProductNames = () => persistProducts().map((p) => p.title).join(' and ');
+export const companyProducts = () => PROJECTS.filter(isCompanyProject);
+export const companyProductNames = () => listFormat(companyProducts().map((p) => p.title));
 
 const PLATFORM_HINTS: [RegExp, string][] = [
     [/android|kotlin|jetpack/i, 'Android'],
@@ -183,7 +193,7 @@ export const projectSchema = (project: Project) => ({
     keywords: project.tags.join(', '),
     author: { '@id': PERSON_ID },
     creator: { '@id': PERSON_ID },
-    ...(isPersistProduct(project) ? { publisher: { '@type': 'Organization', name: 'Persist', url: 'https://persist.org/' } } : {}),
+    ...(isCompanyProject(project) ? { publisher: companiesOf(project).map((name) => ({ '@type': 'Organization', name })) } : {}),
     ...(project.repoUrl ? { codeRepository: project.repoUrl, isAccessibleForFree: true } : {}),
     offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
 });

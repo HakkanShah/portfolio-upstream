@@ -451,7 +451,7 @@ export const superlativeAnswer = (kind: Superlative, analysis: Analysis): BrainA
                 `His strongest areas, judging by what he actually ships:`,
                 '',
                 `• **Next.js + React + TypeScript** — the backbone of most of his ${projects.length} projects`,
-                `• **AI integration** — Gemini powers MockHick, VerifyAI, BuildMyCV and AluChat`,
+                `• **AI products** — Launch A Startup, DearHR and OHMSchool's AI mentor are LLM-powered end to end`,
                 `• **Full-stack delivery** — Node/Express APIs with MongoDB, PostgreSQL/Prisma or Supabase`,
                 `• **UI craft** — Tailwind CSS, shadcn/ui and Framer Motion`,
                 '',
@@ -502,8 +502,10 @@ export const superlativeAnswer = (kind: Superlative, analysis: Analysis): BrainA
             // headline project follows that rather than a name hardcoded here
             // — which is how this answer went stale and kept recommending an
             // old project after the portfolio moved on.
-            const [flagship, ...rest] = projects;
-            const alsoWorthIt = rest.slice(0, 2);
+            // The project flagged in data.ts (OHMSchool), wherever it sits in
+            // the list; then the first two others.
+            const flagship = projects.find((project) => project.flagship) ?? projects[0];
+            const alsoWorthIt = projects.filter((project) => project !== flagship).slice(0, 2);
 
             return answer(
                 'superlative:best',
@@ -773,7 +775,7 @@ export const overviewAnswer = (): BrainAnswer => {
             '',
             `• **Who** — ${OWNER.headline}, based in ${OWNER.location}`,
             `• **Now** — ${EXPERIENCE[0].role} at ${EXPERIENCE[0].company}`,
-            `• **Built** — ${projects.length} public projects, from AI web apps (MockHick, VerifyAI) to a .NET Windows utility (Throughput)`,
+            `• **Built** — ${projects.length} projects, from AI products (Launch A Startup, DearHR) and an Android AR game (Maro BC) to a .NET Windows utility (Throughput)`,
             `• **Stack** — Next.js, React, TypeScript, Node/Express, PostgreSQL & MongoDB, Tailwind, plus Gemini AI integrations`,
             `• **Study** — ${EDUCATION[0].degree}, ${EDUCATION[0].period} (${EDUCATION[0].details})`,
             `• **Reach** — 📧 [${OWNER.email}](mailto:${OWNER.email})`,
@@ -793,7 +795,7 @@ export const funFactAnswer = (): BrainAnswer => {
         project ? `**${project.title}:** ${project.why}` : null,
         `This portfolio hides a game hub — click his profile photo in the home section a few times.`,
         `His longest GitHub streak ran ${GITHUB_STATS.longestStreak.days} days, across ${GITHUB_STATS.publicRepos} public repos.`,
-        `**MockHick** is named after the Hindi word "Maukhik" (मौखिक), meaning *spoken*.`,
+        `**Maro BC**, his AR shooter, roasts you in Hinglish every time you miss a shot.`,
     ].filter(Boolean) as string[];
 
     const text = `Here's one 👀\n\n${pick(facts)}`;
@@ -847,6 +849,32 @@ export const cardAnswer = (card: KnowledgeCard, confidence: number): BrainAnswer
         chips: card.chips ?? ['Show his projects', 'His tech stack', 'Contact him'],
         actions: card.actions,
     });
+
+// ============ Projects by kind ============
+
+/** "His AI projects", "his android apps", "his game": the projects of one kind. */
+export const categoryAnswer = (matches: (project: ProjectEntry) => boolean, label: string): BrainAnswer => {
+    const projects = getProjects().filter(matches);
+    if (!projects.length) {
+        return answer('category:none', `None of his projects are ${label} right now.`, {
+            chips: ['List all projects', 'His best project', 'His skills'],
+        });
+    }
+    return answer(
+        'category:list',
+        [
+            `His ${label} (${projects.length}):`,
+            '',
+            ...projects.map((project) => `• **${project.title}** — ${project.description}`),
+        ].join('\n'),
+        {
+            speak: `His ${label}: ${projects.map((project) => project.title).join(', ')}.`,
+            confidence: 0.9,
+            actions: [{ type: 'navigate', target: 'projects' }],
+            chips: [`Tell me about ${projects[0].title}`, 'List all projects', 'His best project'],
+        }
+    );
+};
 
 // ============ Easter egg ============
 

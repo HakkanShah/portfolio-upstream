@@ -12,7 +12,15 @@ const nextConfig: NextConfig = {
   // The profile photo was renamed for image search; the old URL is already
   // indexed, so send it on rather than 404.
   async redirects() {
-    return [{ source: '/profile.jpg', destination: '/hakkan-shah.jpg', permanent: true }];
+    return [
+      { source: '/profile.jpg', destination: '/hakkan-shah.jpg', permanent: true },
+      // Projects taken off the portfolio: Google had indexed their pages.
+      ...['mockhick', 'buildmycv', 'verifyai', 'confesscode', 'aluchat', 'reelxtract'].map((slug) => ({
+        source: `/projects/${slug}`,
+        destination: '/projects',
+        permanent: true,
+      })),
+    ];
   },
 
   async headers() {
