@@ -95,6 +95,8 @@ const CASES: Case[] = [
     { q: 'his tech stack', any: ['TypeScript', 'React', 'AI'], mustAnswer: true },
     // the headline project follows data.ts order rather than a hardcoded name
     { q: 'best project', expect: ['OHMSchool'], mustAnswer: true },
+    // "live" is a word, not the "Live Wallpaper" tech: this used to answer with a stack check
+    { q: 'is ohmschool live', expect: ['OHMSchool', 'ohmschool.org'], mustAnswer: true },
     { q: 'his most impressive project', expect: ['OHMSchool'], mustAnswer: true },
 
     { q: 'what should i look at first', expect: ['OHMSchool'], reject: ['oldest'], mustAnswer: true },
@@ -125,7 +127,6 @@ const CASES: Case[] = [
     { q: 'is he self taught', any: ['In his words'], reject: ['Q:'], mustAnswer: true },
     { q: 'is he available for freelance', any: ['In his words'], mustAnswer: true },
     { q: 'tell me about the terminal', any: ['terminal'], reject: ['TODO'], mustAnswer: true },
-    { q: 'what is reality mode', any: ['Reality'], mustAnswer: true },
     // instructions written for the model are not facts to recite
     { q: 'how should the bot sound', reject: ['self-deprecating', 'Never oversell'] },
     { q: 'what are his opinions', reject: ['TODO'] },

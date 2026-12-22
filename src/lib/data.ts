@@ -75,11 +75,67 @@ export type Project = {
 
 export const PROJECTS: Project[] = [
   {
+    title: "VOYD",
+    description: "A 3D web experience: fly through the Solar System, stars, nebulae, black holes and galaxies in your browser, with real, sourced facts.",
+    longDescription: "VOYD is an interactive 3D universe in the browser, and a showcase of his 3D web design, built with Three.js on WebGL, the browser's OpenGL. You fly from Earth out to distant galaxies, discover planets, stars, nebulae and black holes, and learn the science behind each one, with facts sourced from places like NASA. A narrated tour of about six minutes walks through the Solar System, stars and exoplanets, galaxies and black holes, and a compare view puts objects side by side.",
+    why: "Space is usually explained with flat diagrams and fact lists that nobody sources. VOYD makes its scale something you can fly through, and every fact it shows says where it came from.",
+    thumbnail: "/project-images/voyd.jpg",
+    tags: ["Next.js", "Three.js", "WebGL", "3D Web Design", "Interactive", "Astronomy", "Education"],
+    liveUrl: "https://voydspace.vercel.app",
+    repoUrl: "",
+    aiHint: "3d universe explorer",
+  },
+  {
+    title: "Stewards of the Future",
+    companies: ['Vital Ventures'],
+    description: "Front-end and 3D web design for an eight-month online leadership program where young people aged 14–27 pick a real problem in their community and build a solution for it.",
+    longDescription: "The website for Stewards of the Future, built for Vital Ventures, is where his front-end and 3D web design work shows: its 3D scenes are built with Three.js on WebGL, the browser's OpenGL. The program behind it is an eight-month online youth leadership program for ages 14 to 27, developed by Dame Sydney Thackray in partnership with Alexander. Participants pick a real problem where they live, and the platform builds a course plan around their project question, with Ollie, an AI guide, to help when they are stuck. The first two months cover fifteen shared core subjects, from Artificial Intelligence and Critical Thinking to Financial Literacy and Systems Thinking, built with Ohm School's SI Ready. Then they build a first version, test it with the people it is for, and launch it in month eight.",
+    why: "A program about building the future deserved a site that feels like one, so the front end and the 3D design carry the story as much as the words do. The program's own idea matches OHMSchool's: learning that bends to the learner.",
+    thumbnail: "/project-images/stewards-of-the-future.jpg",
+    tags: ["Next.js", "Three.js", "WebGL", "3D Web Design", "Front-end", "UI/UX", "EdTech"],
+    liveUrl: "https://www.futurewebuild.org",
+    repoUrl: "",
+    aiHint: "youth leadership program",
+  },
+  {
+    title: "Maro BC",
+    description: "A Desi AR shooter for Android: aim your phone at virtual drones in your own room, across five modes and a Final Boss, while the game roasts you in Hinglish.",
+    longDescription: "MARO BC turns your living room, or your chhat, into an arena. You scan the floor, aim with your phone and hold the bullet icon to fire at virtual drones. There are five modes: Survival against waves of bots, Drone Hunt, a Boss Battle against the Titan, Training on one drone at a time, and a free mode that leaves virtual cracks on your wall. Miss a shot and the game roasts you in Hinglish. It runs on Android 8 or later with a rear camera and OpenGL ES 3.0, uses ARCore for room tracking where available, keeps the camera feed on the phone, and updates itself from the lobby.",
+    why: "AR games rarely feel local. Maro BC puts the arena in your own room and talks back in the Hinglish your friends would use. Apna room, apna kaand.",
+    thumbnail: "/project-images/maro-bc.jpg",
+    tags: ["Android", "ARCore", "Augmented Reality", "OpenGL ES", "AR Game"],
+    liveUrl: "https://hakkanshah.github.io/MBC-WEB/",
+    repoUrl: "",
+    aiHint: "ar shooter game",
+  },
+  {
+    title: 'Commit Habit',
+    description: 'A GitHub App that helps developers maintain daily GitHub activity streaks securely without Personal Access Tokens.',
+    longDescription: 'Commit Habit is a free, open-source GitHub App designed to help developers maintain their daily GitHub activity streak. It uses GitHub App OAuth for secure authentication, automatically creates minimal README commits (whitespace changes) on days without activity, and provides smart scheduling that skips days when you have real commits. Features include a beautiful dashboard, daily limits (max 5 commits), email notifications, and Discord webhook analytics integration.',
+    why: 'I built Commit Habit to solve a common developer challenge - maintaining GitHub activity streaks during busy periods. Traditional solutions require Personal Access Tokens which pose security risks. By building a GitHub App instead, I created a more secure, transparent, and user-controllable solution. It also taught me about GitHub App development, OAuth flows, JWT authentication, and cron job scheduling.',
+    thumbnail: '/project-images/commithabit.png',
+    tags: ['Next.js', 'TypeScript', 'Prisma', 'PostgreSQL', 'GitHub API', 'Tailwind CSS', 'Vercel'],
+    liveUrl: 'https://commithabit.vercel.app',
+    repoUrl: 'https://github.com/HakkanShah/commit-habit',
+    aiHint: 'github streak automation',
+  },
+  {
+    title: 'Ek Aur',
+    description: 'An Android app that counts the Reels and Shorts you scroll — and cheers you on for one more, while the number quietly turns you in.',
+    longDescription: 'Ek Aur puts a floating counter over Instagram and YouTube while you are in Reels or Shorts, and both feed the same number. There are no lectures and no streaks to protect: it hands you the count, drops a dry roast at every milestone, and when you hit the limit you set a meme lands over the feed instead of a wellness sermon — tap "10 More" and it steps aside, then comes back with a new one. An accessibility service does the counting and Room keeps every raw event on the phone; only a username and a daily total — a date, a count, a duration — ever reach Supabase, which is all the shared leaderboard is built from. Android only and sideloaded, with a Next.js site for the download and the leaderboard.',
+    why: 'Screen-time dashboards scold you after the fact, which is easy to ignore. I wanted the number in front of me while I was still scrolling, framed as encouragement rather than a telling-off — which turns out to be far more uncomfortable, and far more effective. It also forced the privacy question up front: the raw events have nowhere to go but the phone, and one setting takes you off the leaderboard entirely.',
+    thumbnail: '/project-images/ek-aur.png',
+    tags: ['Kotlin', 'Jetpack Compose', 'Android', 'Room', 'Supabase', 'Next.js'],
+    liveUrl: 'https://ek-aur.vercel.app',
+    repoUrl: 'https://github.com/HakkanShah/Ek-Aur',
+    aiHint: 'reels counter android app',
+  },
+  {
     title: 'OHMSchool',
     companies: ['Persist Ventures', 'Vital Ventures'],
     flagship: true,
     description: 'An adaptive K-12 learning platform that reshapes the curriculum around each student, with a 24/7 AI mentor.',
-    longDescription: 'OHMSchool is a school shaped like the student. Instead of pushing every child through a fixed syllabus, an adaptive engine reroutes the curriculum through whatever the learner already loves — teaching quadratics through the arc of a skateboard ollie, or structural engineering through the ramp they skate on. It pairs interest-driven lesson generation with a 24/7 AI mentor, multilingual support by default, and learning maps that track mastery in real time. Built and shipped with Persist Ventures and Vital Ventures; now enrolling for Fall 2026.',
+    longDescription: 'OHMSchool is a school shaped like the student. Instead of pushing every child through a fixed syllabus, an adaptive engine reroutes the curriculum through whatever the learner already loves — teaching quadratics through the arc of a skateboard ollie, or structural engineering through the ramp they skate on. It pairs interest-driven lesson generation with a 24/7 AI mentor, multilingual support by default, and learning maps that track mastery in real time. Built and shipped with Persist Ventures and Vital Ventures; now live with paying parent and student accounts, and maintained by the team.',
     why: 'The classroom model was built in 1894 and it still assumes every kid learns the same way at the same pace. I wanted to prove the opposite is buildable: that a curriculum can bend to the student instead of the other way around, and that an AI mentor available at 3am is worth more than a syllabus nobody chose.',
     thumbnail: '/project-images/ohmschool.png',
     tags: ['Next.js', 'TypeScript', 'LLM', 'Adaptive Learning', 'AI Mentor', 'Multilingual', 'Tailwind CSS'],
@@ -98,29 +154,6 @@ export const PROJECTS: Project[] = [
     liveUrl: "https://launchastartup.org",
     repoUrl: "",
     aiHint: "startup launch platform",
-  },
-  {
-    title: "Stewards of the Future",
-    companies: ['Vital Ventures'],
-    description: "Front-end and 3D web design for an eight-month online leadership program where young people aged 14–27 pick a real problem in their community and build a solution for it.",
-    longDescription: "The website for Stewards of the Future, built for Vital Ventures, is where his front-end and 3D web design work shows: its 3D scenes are built with Three.js on WebGL, the browser's OpenGL. The program behind it is an eight-month online youth leadership program for ages 14 to 27, developed by Dame Sydney Thackray in partnership with Alexander. Participants pick a real problem where they live, and the platform builds a course plan around their project question, with Ollie, an AI guide, to help when they are stuck. The first two months cover fifteen shared core subjects, from Artificial Intelligence and Critical Thinking to Financial Literacy and Systems Thinking, built with Ohm School's SI Ready. Then they build a first version, test it with the people it is for, and launch it in month eight.",
-    why: "A program about building the future deserved a site that feels like one, so the front end and the 3D design carry the story as much as the words do. The program's own idea matches OHMSchool's: learning that bends to the learner.",
-    thumbnail: "/project-images/stewards-of-the-future.jpg",
-    tags: ["Next.js", "Three.js", "WebGL", "3D Web Design", "Front-end", "UI/UX", "EdTech"],
-    liveUrl: "https://www.futurewebuild.org",
-    repoUrl: "",
-    aiHint: "youth leadership program",
-  },
-  {
-    title: "VOYD",
-    description: "A 3D web experience: fly through the Solar System, stars, nebulae, black holes and galaxies in your browser, with real, sourced facts.",
-    longDescription: "VOYD is an interactive 3D universe in the browser, and a showcase of his 3D web design, built with Three.js on WebGL, the browser's OpenGL. You fly from Earth out to distant galaxies, discover planets, stars, nebulae and black holes, and learn the science behind each one, with facts sourced from places like NASA. A narrated tour of about six minutes walks through the Solar System, stars and exoplanets, galaxies and black holes, and a compare view puts objects side by side.",
-    why: "Space is usually explained with flat diagrams and fact lists that nobody sources. VOYD makes its scale something you can fly through, and every fact it shows says where it came from.",
-    thumbnail: "/project-images/voyd.jpg",
-    tags: ["Next.js", "Three.js", "WebGL", "3D Web Design", "Interactive", "Astronomy", "Education"],
-    liveUrl: "https://voydspace.vercel.app",
-    repoUrl: "",
-    aiHint: "3d universe explorer",
   },
   {
     title: 'AURA',
@@ -144,39 +177,6 @@ export const PROJECTS: Project[] = [
     liveUrl: "https://drhr.vercel.app",
     repoUrl: "",
     aiHint: "job application automation",
-  },
-  {
-    title: "Maro BC",
-    description: "A Desi AR shooter for Android: aim your phone at virtual drones in your own room, across five modes and a Final Boss, while the game roasts you in Hinglish.",
-    longDescription: "MARO BC turns your living room, or your chhat, into an arena. You scan the floor, aim with your phone and hold the bullet icon to fire at virtual drones. There are five modes: Survival against waves of bots, Drone Hunt, a Boss Battle against the Titan, Training on one drone at a time, and a free mode that leaves virtual cracks on your wall. Miss a shot and the game roasts you in Hinglish. It runs on Android 8 or later with a rear camera and OpenGL ES 3.0, uses ARCore for room tracking where available, keeps the camera feed on the phone, and updates itself from the lobby.",
-    why: "AR games rarely feel local. Maro BC puts the arena in your own room and talks back in the Hinglish your friends would use. Apna room, apna kaand.",
-    thumbnail: "/project-images/maro-bc.jpg",
-    tags: ["Android", "ARCore", "Augmented Reality", "OpenGL ES", "AR Game"],
-    liveUrl: "https://hakkanshah.github.io/MBC-WEB/",
-    repoUrl: "",
-    aiHint: "ar shooter game",
-  },
-  {
-    title: 'Ek Aur',
-    description: 'An Android app that counts the Reels and Shorts you scroll — and cheers you on for one more, while the number quietly turns you in.',
-    longDescription: 'Ek Aur puts a floating counter over Instagram and YouTube while you are in Reels or Shorts, and both feed the same number. There are no lectures and no streaks to protect: it hands you the count, drops a dry roast at every milestone, and when you hit the limit you set a meme lands over the feed instead of a wellness sermon — tap "10 More" and it steps aside, then comes back with a new one. An accessibility service does the counting and Room keeps every raw event on the phone; only a username and a daily total — a date, a count, a duration — ever reach Supabase, which is all the shared leaderboard is built from. Android only and sideloaded, with a Next.js site for the download and the leaderboard.',
-    why: 'Screen-time dashboards scold you after the fact, which is easy to ignore. I wanted the number in front of me while I was still scrolling, framed as encouragement rather than a telling-off — which turns out to be far more uncomfortable, and far more effective. It also forced the privacy question up front: the raw events have nowhere to go but the phone, and one setting takes you off the leaderboard entirely.',
-    thumbnail: '/project-images/ek-aur.png',
-    tags: ['Kotlin', 'Jetpack Compose', 'Android', 'Room', 'Supabase', 'Next.js'],
-    liveUrl: 'https://ek-aur.vercel.app',
-    repoUrl: 'https://github.com/HakkanShah/Ek-Aur',
-    aiHint: 'reels counter android app',
-  },
-  {
-    title: 'Commit Habit',
-    description: 'A GitHub App that helps developers maintain daily GitHub activity streaks securely without Personal Access Tokens.',
-    longDescription: 'Commit Habit is a free, open-source GitHub App designed to help developers maintain their daily GitHub activity streak. It uses GitHub App OAuth for secure authentication, automatically creates minimal README commits (whitespace changes) on days without activity, and provides smart scheduling that skips days when you have real commits. Features include a beautiful dashboard, daily limits (max 5 commits), email notifications, and Discord webhook analytics integration.',
-    why: 'I built Commit Habit to solve a common developer challenge - maintaining GitHub activity streaks during busy periods. Traditional solutions require Personal Access Tokens which pose security risks. By building a GitHub App instead, I created a more secure, transparent, and user-controllable solution. It also taught me about GitHub App development, OAuth flows, JWT authentication, and cron job scheduling.',
-    thumbnail: '/project-images/commithabit.png',
-    tags: ['Next.js', 'TypeScript', 'Prisma', 'PostgreSQL', 'GitHub API', 'Tailwind CSS', 'Vercel'],
-    liveUrl: 'https://commithabit.vercel.app',
-    repoUrl: 'https://github.com/HakkanShah/commit-habit',
-    aiHint: 'github streak automation',
   },
   {
     title: "GolGol Launcher",
@@ -331,7 +331,6 @@ export type Experience = {
   company: string;
   period: string;
   description: string;
-  reality: string;
   offerLetter?: string;
   /** Public proof of the role — rendered as a link button on the card. */
   profileUrl?: string;
@@ -352,10 +351,8 @@ export type Experience = {
   details: {
     overview: string;
     responsibilities: string[];
-    realityResponsibilities: string[];
     technologies: string[];
     achievements: string[];
-    realityAchievements: string[];
   };
 };
 
@@ -364,8 +361,7 @@ export const EXPERIENCE: Experience[] = [
     role: 'Fullstack AI Engineer',
     company: 'Persist',
     period: 'Present',
-    description: 'Building AI products end to end at Persist — the agent that thinks, the backend that scales, and the interface humans actually enjoy using. Joined in Feb 2026 after winning Startupathon against 250+ builders.',
-    reality: "Won a build competition against 250+ people, turned down two campus placements, and now I ship agents that browse the internet better than I do. No safety net, no complaints — mostly I just argue with a DOM tree until it obeys.",
+    description: 'Building AI products end to end at Persist — the agent that thinks, the backend that scales, and the interface humans actually enjoy using. Joined in Feb 2026 after winning Startupathon against 250+ builders, turning down two campus placements to take the job.',
     profileUrl: 'https://hakkan.persist.org',
     profileLabel: 'Persist Profile',
     companyName: 'Persist Ventures',
@@ -374,14 +370,14 @@ export const EXPERIENCE: Experience[] = [
     dates: 'Feb 2026 – Present',
     kind: 'Full-time · Remote',
     built: [
-      { title: 'OHMSchool', href: '/projects/ohmschool', image: '/project-images/ohmschool.png', note: 'Adaptive K-12 learning' },
+      { title: 'OHMSchool', href: '/projects/ohmschool', image: '/project-images/ohmschool.png', note: 'Adaptive K-12 learning, live with paying parents and students' },
       { title: 'Launch A Startup', href: '/projects/launch-a-startup', image: '/project-images/launch-a-startup.jpg', note: 'Product to launched business' },
       { title: 'AURA', href: '/projects/aura', image: '/project-images/aura.png', note: 'Desktop AI agent' },
     ],
     stats: [
       { value: '250+', label: 'builders beaten at Startupathon' },
-      { value: '2', label: 'live products in 5 months' },
-      { value: 'v0.2', label: 'AURA open beta' },
+      { value: '2', label: 'products live in 5 months' },
+      { value: 'Live', label: 'OHMSchool, with paying users' },
     ],
     details: {
       overview: 'Persist funds overlooked builders to become founders. As one of the Persistians, I own products from empty repo to production — model behaviour, backend, and UI treated as one single thing. Two live products in the first five months.',
@@ -393,26 +389,12 @@ export const EXPERIENCE: Experience[] = [
         'Shipped local, isolated execution so agent runs stay on the user’s machine rather than a remote container',
         'Own the product UI/UX — motion, hierarchy and feel — so the intelligence is legible instead of just impressive',
       ],
-      realityResponsibilities: [
-        "Rebuilt school from scratch. The 1894 model had a good run, but it never met a kid who learns quadratics through skateboard ollies.",
-        "The AI mentor is patient, available at 3am, and never once sighed at a repeated question. Setting a high bar for humans.",
-        "Taught software to click buttons like a person. It now fails in exactly the same places a person does, which I'm calling progress.",
-        "Always-listening voice means the agent has heard things. It will not be testifying.",
-        "Local execution: your data never leaves your machine, and neither does the blame.",
-        "Spent a full day on one easing curve. Worth it. Do not ask me to justify this.",
-      ],
       technologies: ['Next.js', 'TypeScript', 'Node.js', 'Python', 'LLM Orchestration', 'AI Agents', 'RAG', 'Tool Use', 'DOM Automation', 'Speech-to-Text', 'Tailwind CSS'],
       achievements: [
         'Won Persist Startupathon out of 250+ builders — no résumé screening, merit over pedigree',
-        'Shipped OHMSchool to production; now enrolling for Fall 2026',
-        'Took AURA to v0.2 open beta, built publicly',
+        'Shipped OHMSchool to production; now live with paying parent and student accounts, which I help maintain',
         'Two live products inside five months of joining',
-      ],
-      realityAchievements: [
-        "Beat 250+ builders. Still slightly convinced they miscounted.",
-        "OHMSchool is live and real children are learning from it. That thought keeps me humble and mildly terrified.",
-        "AURA hit v0.2 beta. The 'v0.1' stories will stay between me and my logs.",
-        "Two products in five months. My sleep schedule filed a formal complaint.",
+        'Took AURA to v0.2 open beta, built publicly',
       ],
     },
   },
@@ -429,7 +411,6 @@ export const EXPERIENCE: Experience[] = [
     ],
     period: 'Previous',
     description: 'Developed full-stack solutions, handling both frontend interfaces and backend logic to deliver robust web products.',
-    reality: "Honestly? It's mostly me fighting with CSS to center things while simultaneously praying the database doesn't catch fire. Full stack means full responsibility for the mess.",
     offerLetter: '/UdrCrafts_Internship_Offer_Letter.pdf',
     details: {
       overview: 'Developed a comprehensive e-commerce platform from scratch, handling both frontend and backend development.',
@@ -442,25 +423,11 @@ export const EXPERIENCE: Experience[] = [
         'Managed database operations for product details and inventory',
         'Integrated payment gateway for secure transactions',
       ],
-      realityResponsibilities: [
-        "Spent 3 hours making a button perfectly centered, only for the client to say 'can we make it pop more?'",
-        "The search bar works perfectly, as long as you type exactly what I tested with.",
-        "Made the product grid responsive. By responsive, I mean it stacks vertically on mobile. Groundbreaking.",
-        "Backend logic consisted of 50% actual code and 50% console.log('here?').",
-        "Routing was a maze I built myself and then immediately got lost in.",
-        "Database operations involved a lot of nervous sweating while running update queries.",
-        "Payment integration: The most stressful part of my life. Please don't use real money yet.",
-      ],
       technologies: ['React', 'Node.js', 'Express', 'MongoDB', 'Payment Gateway APIs', 'RESTful APIs', 'Database Design'],
       achievements: [
         'Delivered a fully functional e-commerce platform',
         'Implemented secure payment processing system',
         'Optimized database queries for improved performance',
-      ],
-      realityAchievements: [
-        "The site didn't crash during the client demo. Huge success.",
-        "Payment gateway works (I think). No one has complained about lost money yet.",
-        "Made the database faster by adding indexes I should have added on day one.",
       ],
     },
   },
@@ -476,7 +443,6 @@ export const EXPERIENCE: Experience[] = [
     ],
     period: 'Previous',
     description: 'Working on cutting-edge web applications using React and Next.js, focusing on performance optimization and modern UI/UX practices.',
-    reality: "React state management is my personal hell. Also, teaching an AI to interview people is harder than it sounds—mostly it just wants to take over the world or hallucinate.",
     offerLetter: '/AIKing_Solutions_Internship_Offer_Letter.pdf',
     details: {
       overview: 'Built an AI-powered voice/video-driven mock interview system enabling users to practice interviews with real-time AI feedback.',
@@ -489,24 +455,11 @@ export const EXPERIENCE: Experience[] = [
         'Fixed critical UI, functional, and UX bugs to improve user experience',
         'Enabled one-click download of recorded interview videos with audio',
       ],
-      realityResponsibilities: [
-        "Built a 'seamless' chat system that only lags when you really need it to work.",
-        "The AI generates questions. Sometimes they even make sense.",
-        "Spent days tweaking the voice so it doesn't sound like a haunted GPS.",
-        "Transcription works great if you speak like a news anchor in a soundproof room.",
-        "Squashed bugs. Well, I hid them under the rug with try-catch blocks.",
-        "The download button works, but don't ask me how the blob conversion happens.",
-      ],
       technologies: ['React', 'Next.js', 'Google TTS', 'WaveNet', 'AI/ML Integration', 'WebRTC', 'Real-time Communication'],
       achievements: [
         'Successfully created a production-ready AI interview platform',
         'Improved voice quality to achieve near-human conversational experience',
         'Reduced user friction with streamlined download functionality',
-      ],
-      realityAchievements: [
-        "It actually works in production! (Most of the time).",
-        "The AI voice is now only slightly terrifying.",
-        "Users can download videos, and the file size isn't 0 bytes. Progress.",
       ],
     },
   },

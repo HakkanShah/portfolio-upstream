@@ -77,7 +77,7 @@ const slug = (value: string): string =>
 const GENERIC_TECH_WORDS = new Set([
     'web', 'api', 'apis', 'app', 'design', 'modern', 'real', 'time', 'cloud', 'data',
     'performance', 'counters', 'generation', 'integration', 'restful', 'communication',
-    'setup', 'windows', 'speech', 'agent', 'system', 'engine',
+    'setup', 'windows', 'speech', 'agent', 'system', 'engine', 'live',
 ]);
 
 /**
@@ -823,7 +823,7 @@ const availabilityCard = (): KnowledgeCard => {
 
 /**
  * The things he says are worth finding on the site — the terminal, the game
- * hub, the Reality toggle — as quoted one-liners for the site tour.
+ * hub — as quoted one-liners for the site tour.
  */
 const siteExtras = (): string[] => {
     const extras = proseBlocks()
