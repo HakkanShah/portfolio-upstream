@@ -793,7 +793,7 @@ export const funFactAnswer = (): BrainAnswer => {
 
     const facts = [
         project ? `**${project.title}:** ${project.why}` : null,
-        `This portfolio hides a game hub — click his profile photo in the home section a few times.`,
+        `He won Persist's Startupathon against 250+ builders and turned down two campus placements to take the job.`,
         `His longest GitHub streak ran ${GITHUB_STATS.longestStreak.days} days, across ${GITHUB_STATS.publicRepos} public repos.`,
         `**Maro BC**, his AR shooter, roasts you in Hinglish every time you miss a shot.`,
     ].filter(Boolean) as string[];

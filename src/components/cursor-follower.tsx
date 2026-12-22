@@ -358,7 +358,7 @@ const CursorFollower = () => {
       // Don't create effects if hidden
       if (canvasRef.current && canvasRef.current.style.opacity === '0') return;
 
-      // Don't trigger in no-custom-cursor areas (Game Hub, Terminal) or no-click-effect areas
+      // Don't trigger in no-custom-cursor areas (the terminal) or no-click-effect areas
       const target = e.target as HTMLElement;
       if (target.closest('.no-custom-cursor') || target.closest('.no-click-effect')) return;
 

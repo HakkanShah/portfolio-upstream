@@ -13,16 +13,6 @@ import { motion, useMotionValue, useSpring, useTransform, AnimatePresence, useRe
 import { Fragment, useState, useEffect, useRef } from 'react';
 import { track } from '@/lib/analytics/track';
 
-// Lazy load heavy components for better performance
-const GameHub = dynamic(() => import('./games/game-hub'), {
-  loading: () => (
-    <div className="flex items-center justify-center h-full">
-      <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
-    </div>
-  ),
-  ssr: false
-});
-
 const ResumePreviewModal = dynamic(() => import('./resume-preview-modal'), {
   ssr: false
 });
@@ -82,12 +72,6 @@ const COMMANDS = {
     description: 'Open email client',
     usage: 'email'
   },
-  game: {
-    game: {
-      description: 'Open Game Hub',
-      usage: 'game'
-    }
-  }
 };
 
 // Magnetic Button Component
@@ -157,30 +141,20 @@ const levenshteinDistance = (a: string, b: string): number => {
 };
 
 interface HeroVisualProps {
-  isGameHubOpen: boolean;
-  gameHubInitialMaximized: boolean;
-  setIsGameHubOpen: (open: boolean) => void;
-  setGameHubInitialMaximized: (maximized: boolean) => void;
   shouldReduceMotion: boolean | null;
   imageRef?: React.RefObject<HTMLDivElement | null>;
   handleImageMouseMove?: (e: React.MouseEvent<HTMLDivElement>) => void;
   handleImageMouseLeave?: () => void;
-  handleImageClick?: () => void;
   smoothRotateX?: any;
   smoothRotateY?: any;
   className?: string;
 }
 
 const HeroVisual = ({
-  isGameHubOpen,
-  gameHubInitialMaximized,
-  setIsGameHubOpen,
-  setGameHubInitialMaximized,
   shouldReduceMotion,
   imageRef,
   handleImageMouseMove,
   handleImageMouseLeave,
-  handleImageClick,
   smoothRotateX,
   smoothRotateY,
   className = ""
@@ -189,82 +163,35 @@ const HeroVisual = ({
   // anything that starts it at opacity 0 delays it.
   return (
     <div className={`relative flex flex-col justify-center items-center gap-4 ${className}`}>
-      {/* Background Blur - disabled animation with reduced motion */}
       <div className={`absolute bg-accent w-64 h-64 sm:w-80 sm:h-80 md:w-[30rem] md:h-[30rem] rounded-full blur-3xl opacity-30 pointer-events-none ${shouldReduceMotion ? '' : 'animate-pulse'}`}></div>
 
-      {/* Normal Image with 3D effect */}
       <motion.div
         ref={imageRef}
-        onMouseMove={!isGameHubOpen && handleImageMouseMove ? handleImageMouseMove : undefined}
+        onMouseMove={handleImageMouseMove}
         onMouseLeave={handleImageMouseLeave}
-        onClick={!isGameHubOpen && handleImageClick ? handleImageClick : undefined}
         style={{
-          rotateX: isGameHubOpen || shouldReduceMotion || !smoothRotateX ? 0 : smoothRotateX,
-          rotateY: isGameHubOpen || shouldReduceMotion || !smoothRotateY ? 0 : smoothRotateY,
+          rotateX: shouldReduceMotion || !smoothRotateX ? 0 : smoothRotateX,
+          rotateY: shouldReduceMotion || !smoothRotateY ? 0 : smoothRotateY,
           transformStyle: 'preserve-3d',
         }}
-        className={`relative z-10 w-72 h-72 sm:w-80 sm:h-80 md:w-96 md:h-96 rounded-xl overflow-hidden border-4 border-foreground shadow-[12px_12px_0px_0px_rgba(0,0,0,1)] dark:shadow-[12px_12px_0px_0px_rgba(255,255,255,1)] ${!isGameHubOpen ? 'cursor-pointer group' : ''}`}
-        whileHover={!isGameHubOpen ? { scale: 1.02 } : {}}
-        whileTap={!isGameHubOpen ? { scale: 0.98 } : {}}
-        transition={{ type: 'spring', stiffness: 300, damping: 20 }}
+        className="relative z-10 w-72 h-72 sm:w-80 sm:h-80 md:w-96 md:h-96 rounded-xl overflow-hidden border-4 border-foreground shadow-[12px_12px_0px_0px_rgba(0,0,0,1)] dark:shadow-[12px_12px_0px_0px_rgba(255,255,255,1)]"
       >
-        {/* initial={false}: the photo is the page's largest paint, so it must
-            be visible in the server HTML instead of fading in after React
-            loads. The fade still runs when switching to and from the games. */}
-        <AnimatePresence mode="wait" initial={false}>
-          {!isGameHubOpen ? (
-            <motion.div
-              key="image"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              className="w-full h-full relative"
-            >
-              <div className="absolute -inset-1 bg-gradient-to-r from-primary via-accent to-primary rounded-lg blur opacity-75"></div>
-              <div className="relative w-full h-full rounded-lg overflow-hidden bg-background">
-                {/* Served from this site, not github.com: a remote image has to
-                    be fetched by the optimizer before the first byte reaches
-                    the visitor, and this is the page's largest paint. */}
-                <Image
-                  src={heroPhoto}
-                  alt="Hakkan Shah, Full Stack AI Engineer at Persist"
-                  sizes="(max-width: 640px) 288px, (max-width: 768px) 320px, 384px"
-                  className="object-cover w-full h-full"
-                  placeholder="blur"
-                  priority
-                />
-                <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                  <div className="text-center px-4">
-                    <p className="text-white font-headline text-lg sm:text-xl md:text-2xl font-bold">
-                      🎮 Click to Play
-                    </p>
-                    <p className="text-white/80 text-xs sm:text-sm mt-1">
-                      Fun Minigames!
-                    </p>
-                  </div>
-                </div>
-              </div>
-            </motion.div>
-          ) : (
-            <motion.div
-              key="gamehub"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              className="w-full h-full bg-background"
-              onClick={(e) => e.stopPropagation()}
-            >
-              <GameHub
-                isOpen={true}
-                onClose={() => {
-                  setIsGameHubOpen(false);
-                  setGameHubInitialMaximized(false);
-                }}
-                initialMaximized={gameHubInitialMaximized}
-              />
-            </motion.div>
-          )}
-        </AnimatePresence>
+        <div className="w-full h-full relative">
+          <div className="absolute -inset-1 bg-gradient-to-r from-primary via-accent to-primary rounded-lg blur opacity-75"></div>
+          <div className="relative w-full h-full rounded-lg overflow-hidden bg-background">
+            {/* Served from this site, not github.com: a remote image has to
+                be fetched by the optimizer before the first byte reaches
+                the visitor, and this is the page's largest paint. */}
+            <Image
+              src={heroPhoto}
+              alt="Hakkan Shah, Full Stack AI Engineer at Persist"
+              sizes="(max-width: 640px) 288px, (max-width: 768px) 320px, 384px"
+              className="object-cover w-full h-full"
+              placeholder="blur"
+              priority
+            />
+          </div>
+        </div>
       </motion.div>
     </div>
   );
@@ -290,8 +217,6 @@ const HeroSection = () => {
   const [isTerminalExpanded, setIsTerminalExpanded] = useState(false);
   const [isTerminalFocused, setIsTerminalFocused] = useState(false);
   const [isResumeOpen, setIsResumeOpen] = useState(false);
-  const [isGameHubOpen, setIsGameHubOpen] = useState(false);
-  const [gameHubInitialMaximized, setGameHubInitialMaximized] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
 
   // Cycling subtitle effect - smooth phrase switching
@@ -374,11 +299,6 @@ const HeroSection = () => {
     rotateY.set(0);
   };
 
-  const handleImageClick = () => {
-    track({ type: 'game_open', game: 'Game Hub' });
-    setIsGameHubOpen(true);
-  };
-
   // Terminal command handlers
   const addOutput = (type: TerminalOutput['type'], content: string | React.ReactNode) => {
     setTerminalOutput(prev => [...prev, { type, content, timestamp: Date.now() }]);
@@ -453,7 +373,6 @@ const HeroSection = () => {
         addOutput('info', '');
 
         addOutput('success', '🎮 Fun:');
-        addOutput('info', <HelpItem cmd="game" desc="Open Game Hub" />);
         addOutput('info', '────────────────────────────────────────');
         addOutput('warning', '💡 Tip: Use Tab for auto-completion, ↑↓ for history');
         break;
@@ -561,17 +480,6 @@ const HeroSection = () => {
         }, 1000);
         break;
 
-      case 'game':
-      case 'game':
-        addOutput('success', '🎮 Opening Game Hub...');
-        setGameHubInitialMaximized(true);
-        setIsGameHubOpen(true);
-        // Auto-close terminal
-        setTimeout(() => {
-          setIsTerminalExpanded(false);
-        }, 1000);
-        break;
-
       default:
         // Check if input is a section name (shortcut for cd)
         if (SECTIONS.includes(command)) {
@@ -580,7 +488,7 @@ const HeroSection = () => {
         }
 
         // Fuzzy match for commands
-        const availableCommands = ['help', 'cd', 'ls', 'sections', 'clear', 'hakkan', 'pwd', 'resume', 'github', 'linkedin', 'email', 'game'];
+        const availableCommands = ['help', 'cd', 'ls', 'sections', 'clear', 'hakkan', 'pwd', 'resume', 'github', 'linkedin', 'email'];
         const closestCommand = availableCommands.reduce((closest, curr) => {
           const dist = levenshteinDistance(command, curr);
           return dist < closest.dist ? { str: curr, dist } : closest;
@@ -826,12 +734,7 @@ const HeroSection = () => {
 
           {/* Hero Visual for Mobile - inserted between subtitle and terminal */}
           <HeroVisual
-            isGameHubOpen={isGameHubOpen}
-            gameHubInitialMaximized={gameHubInitialMaximized}
-            setIsGameHubOpen={setIsGameHubOpen}
-            setGameHubInitialMaximized={setGameHubInitialMaximized}
             shouldReduceMotion={shouldReduceMotion}
-            handleImageClick={handleImageClick}
             className="block md:hidden my-8 order-3 mx-auto"
           />
 
@@ -1094,15 +997,10 @@ const HeroSection = () => {
 
         {/* Hero Visual for Desktop - kept in second column */}
         <HeroVisual
-          isGameHubOpen={isGameHubOpen}
-          gameHubInitialMaximized={gameHubInitialMaximized}
-          setIsGameHubOpen={setIsGameHubOpen}
-          setGameHubInitialMaximized={setGameHubInitialMaximized}
           shouldReduceMotion={shouldReduceMotion}
           imageRef={imageRef}
           handleImageMouseMove={handleImageMouseMove}
           handleImageMouseLeave={handleImageMouseLeave}
-          handleImageClick={handleImageClick}
           smoothRotateX={smoothRotateX}
           smoothRotateY={smoothRotateY}
           className="hidden md:flex order-2"
