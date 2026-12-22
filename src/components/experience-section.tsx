@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import Image from 'next/image';
 import { motion } from 'framer-motion';
 import { EXPERIENCE } from '@/lib/data';
 import AnimatedDiv from './animated-div';
@@ -12,6 +13,8 @@ const ExperienceSection = () => {
   const [selectedOfferLetter, setSelectedOfferLetter] = useState<{ url: string; title: string } | null>(null);
   const [selectedDetails, setSelectedDetails] = useState<typeof EXPERIENCE[0] | null>(null);
   const [isRealityMode, setIsRealityMode] = useState(false);
+  // The selected role; the current one (first in data.ts) is shown first.
+  const [active, setActive] = useState(0);
 
   return (
     <section id="experience" className="section-padding relative overflow-hidden border-b-4 border-foreground">
@@ -53,156 +56,250 @@ const ExperienceSection = () => {
             {isRealityMode ? (
               <span className="text-rose-500 font-mono font-medium">Behind the scenes: The unfiltered developer experience.</span>
             ) : (
-              "My professional journey — from internships to shipping AI products full time."
+              "From intern to building products at a venture studio. Tap a company to see what I built there."
             )}
           </p>
         </AnimatedDiv>
 
-        <div className="relative max-w-4xl mx-auto">
-          {/* Vertical Line */}
-          <div className={`absolute left-0 md:left-1/2 top-0 bottom-0 w-1 transform md:-translate-x-1/2 hidden md:block transition-colors duration-500 ${isRealityMode ? 'bg-rose-500/50 shadow-[0_0_15px_rgba(244,63,94,0.5)]' : 'bg-gradient-to-b from-primary/20 via-primary/50 to-primary/20'
-            }`} />
-
-          <div className="space-y-8 md:space-y-12">
-            {EXPERIENCE.map((exp, index) => (
-              <AnimatedDiv
-                key={index}
-                className={`flex flex-col md:flex-row gap-8 ${index % 2 === 0 ? 'md:flex-row-reverse' : ''
-                  }`}
-                delay={index * 200}
-                variant="slide"
-              >
-                {/* Timeline Dot */}
-                <div className={`absolute left-0 md:left-1/2 w-4 h-4 rounded-full border-4 border-background transform md:-translate-x-1/2 mt-6 hidden md:block z-10 transition-all duration-500 ${isRealityMode
-                    ? 'bg-rose-500 shadow-[0_0_20px_rgba(244,63,94,0.8)] scale-125'
-                    : 'bg-primary shadow-[0_0_10px_rgba(var(--primary),0.5)]'
-                  }`} />
-
-                {/* Content Card */}
-                <div className="flex-1">
-                  <motion.div
-                    className={`backdrop-blur-sm border-2 p-6 rounded-xl shadow-lg transition-all duration-500 group relative overflow-hidden ${isRealityMode
-                        ? 'bg-rose-500/5 border-rose-500/30 shadow-[0_0_30px_rgba(244,63,94,0.1)] hover:shadow-[0_0_50px_rgba(244,63,94,0.2)]'
-                        : 'bg-card/50 border-foreground/10 hover:shadow-xl hover:border-primary/50'
-                      }`}
-                    whileHover={{ y: -5, scale: isRealityMode ? 1.02 : 1 }}
+        {/* Career path: current role first. Each stop selects its panel below. */}
+        <AnimatedDiv variant="fade">
+          <div
+            role="tablist"
+            aria-label="Roles"
+            className="relative grid grid-cols-3 max-w-3xl mx-auto mb-8 sm:mb-10"
+            onKeyDown={(event) => {
+              if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;
+              event.preventDefault();
+              const next = (active + (event.key === 'ArrowRight' ? 1 : -1) + EXPERIENCE.length) % EXPERIENCE.length;
+              setActive(next);
+              document.getElementById(`role-tab-${next}`)?.focus();
+            }}
+          >
+            <div
+              aria-hidden="true"
+              className={`absolute left-[16.66%] right-[16.66%] top-[24px] sm:top-[30px] h-1 rounded-full bg-gradient-to-r ${isRealityMode ? 'from-rose-500' : 'from-primary'} to-foreground/20`}
+            />
+            {EXPERIENCE.map((exp, index) => {
+              const selected = index === active;
+              return (
+                <button
+                  key={exp.company}
+                  id={`role-tab-${index}`}
+                  role="tab"
+                  type="button"
+                  aria-selected={selected}
+                  aria-controls={`role-panel-${index}`}
+                  tabIndex={selected ? 0 : -1}
+                  onClick={() => setActive(index)}
+                  className="relative flex flex-col items-center gap-1.5 text-center px-1 rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                >
+                  <span
+                    className={`relative z-10 block h-12 w-12 sm:h-[60px] sm:w-[60px] overflow-hidden rounded-full border-[3px] bg-white transition-shadow ${
+                      selected
+                        ? isRealityMode
+                          ? 'border-rose-500 shadow-[0_0_0_5px_rgba(244,63,94,0.25)]'
+                          : 'border-primary shadow-[0_0_0_5px_hsl(var(--primary)/0.25)]'
+                        : 'border-foreground/30'
+                    }`}
                   >
-                    {/* Hover Gradient */}
-                    <div className={`absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500 ${isRealityMode
-                        ? 'bg-gradient-to-br from-rose-500/10 to-transparent'
-                        : 'bg-gradient-to-br from-primary/5 to-transparent'
-                      }`} />
+                    {exp.logo ? (
+                      <Image src={exp.logo} alt="" fill sizes="60px" className="object-cover" />
+                    ) : (
+                      <Briefcase className="m-auto mt-3 h-6 w-6 text-black" />
+                    )}
+                  </span>
+                  <span className={`text-[13px] sm:text-sm font-bold leading-tight ${selected ? 'text-foreground' : 'text-muted-foreground'}`}>
+                    {exp.companyName ?? exp.company}
+                  </span>
+                  <span className="text-[11px] sm:text-xs text-muted-foreground">{exp.dates ?? exp.period}</span>
+                  {exp.period === 'Present' && (
+                    <span className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-widest text-emerald-600 dark:text-emerald-400">
+                      <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" /> Now
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+        </AnimatedDiv>
 
-                    <div className="relative z-10">
-                      <div className="flex flex-col gap-2 mb-4">
-                        <div className="flex items-start justify-between gap-4">
-                          <h3 className={`font-headline text-xl sm:text-2xl font-bold transition-colors duration-300 ${isRealityMode ? 'text-rose-500 font-mono tracking-tighter' : 'text-primary'
-                            }`}>
-                            {exp.role}
-                          </h3>
+        {/* One panel per role. All are in the HTML (so search engines read
+            every role); only the selected one is shown. */}
+        <AnimatedDiv variant="slide" className="max-w-6xl mx-auto">
+          {EXPERIENCE.map((exp, index) => {
+            const wins = (isRealityMode ? exp.details.realityAchievements : exp.details.achievements).slice(0, 3);
+            const built = exp.built ?? [];
+            return (
+              <div
+                key={exp.company}
+                id={`role-panel-${index}`}
+                role="tabpanel"
+                aria-labelledby={`role-tab-${index}`}
+                hidden={index !== active}
+                // `grid` would override the hidden attribute, so the class switches too.
+                className={`${index === active ? 'grid' : 'hidden'} gap-6 lg:gap-7 lg:grid-cols-[1.05fr_1fr] rounded-2xl border-2 border-foreground bg-card p-4 sm:p-7 transition-shadow ${
+                  isRealityMode ? 'shadow-[6px_6px_0_0_rgb(244,63,94)]' : 'shadow-[6px_6px_0_0_hsl(var(--primary))]'
+                }`}
+              >
+                <div className="min-w-0">
+                  <p className="text-xs font-bold uppercase tracking-widest text-muted-foreground">
+                    {[exp.kind, exp.dates ?? exp.period].filter(Boolean).join(' · ')}
+                  </p>
+                  <h3 className={`mt-1.5 font-headline text-3xl sm:text-4xl lg:text-[44px] leading-none tracking-wide ${isRealityMode ? 'text-rose-500' : 'text-primary'}`}>
+                    {exp.role}
+                  </h3>
+                  <div className="mt-3 flex items-center gap-2.5 text-sm text-muted-foreground">
+                    {exp.logo && (
+                      <span className="relative h-7 w-7 shrink-0 overflow-hidden rounded-md bg-white">
+                        <Image src={exp.logo} alt="" fill sizes="28px" className="object-cover" />
+                      </span>
+                    )}
+                    {exp.website ? (
+                      <a
+                        href={exp.website}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="font-bold text-foreground border-b-2 border-foreground/30 hover:border-primary"
+                      >
+                        {exp.companyName ?? exp.company} ↗
+                      </a>
+                    ) : (
+                      <span className="font-bold text-foreground">{exp.companyName ?? exp.company}</span>
+                    )}
+                    {exp.website && <span className="hidden sm:inline">· {new URL(exp.website).hostname.replace(/^www\./, '')}</span>}
+                  </div>
 
-                          {/* Status Badge */}
-                          <div className={`flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest px-2 py-1 rounded-full border transition-all duration-300 ${isRealityMode
-                              ? 'bg-rose-500/10 border-rose-500/20 text-rose-500'
-                              : exp.period === 'Present'
-                                ? 'bg-emerald-500/10 border-emerald-500/20 text-emerald-600 dark:text-emerald-400'
-                                : 'bg-muted border-foreground/10 text-muted-foreground'
-                            }`}>
-                            <span className={`w-1.5 h-1.5 rounded-full ${isRealityMode
-                                ? 'bg-rose-500 animate-pulse'
-                                : exp.period === 'Present'
-                                  ? 'bg-emerald-500 animate-pulse'
-                                  : 'bg-muted-foreground'
-                              }`} />
-                            {exp.period}
+                  <p
+                    className={`mt-4 leading-relaxed ${
+                      isRealityMode ? 'italic text-rose-700 dark:text-rose-200 border-l-2 border-rose-500 pl-3' : 'text-foreground/85'
+                    }`}
+                  >
+                    {isRealityMode ? exp.reality : exp.description}
+                  </p>
+
+                  {exp.stats?.length ? (
+                    <div className="mt-4 grid grid-cols-3 gap-2 sm:gap-2.5">
+                      {exp.stats.map((stat) => (
+                        <div key={stat.label} className="rounded-lg border-2 border-foreground/20 bg-background px-2.5 py-2 sm:px-3">
+                          <div className={`font-headline text-2xl sm:text-3xl leading-none ${isRealityMode ? 'text-rose-500' : 'text-yellow-600 dark:text-yellow-400'}`}>
+                            {stat.value}
                           </div>
+                          <div className="mt-1 text-[11px] sm:text-xs font-semibold leading-snug text-muted-foreground">{stat.label}</div>
                         </div>
-
-                        {/* Company Name */}
-                        <div className="flex items-center gap-2">
-                          <div className={`p-1.5 rounded-md transition-colors duration-300 ${isRealityMode ? 'bg-rose-500/10 text-rose-500' : 'bg-primary/10 text-primary'
-                            }`}>
-                            <Briefcase className="w-4 h-4" />
-                          </div>
-                          <span className={`font-bold text-base tracking-wide transition-colors duration-300 ${isRealityMode ? 'text-foreground font-mono' : 'text-foreground/90'
-                            }`}>
-                            {exp.company}
-                          </span>
-                        </div>
-                      </div>
-
-                      <div className="relative min-h-[80px]">
-                        <motion.p
-                          key={isRealityMode ? 'reality' : 'resume'}
-                          initial={{ opacity: 0, y: 10 }}
-                          animate={{ opacity: 1, y: 0 }}
-                          exit={{ opacity: 0, y: -10 }}
-                          transition={{ duration: 0.3 }}
-                          className={`mb-6 leading-relaxed ${isRealityMode
-                              ? 'text-foreground font-mono text-sm border-l-2 border-rose-500 pl-4 italic'
-                              : 'text-foreground/80'
-                            }`}
-                        >
-                          {isRealityMode ? exp.reality : exp.description}
-                        </motion.p>
-                      </div>
-
-                      <div className="flex flex-col sm:flex-row gap-3">
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          className={`flex-1 sm:flex-none gap-2 font-bold transition-all duration-300 h-10 sm:h-9 py-2 sm:py-0 ${isRealityMode
-                              ? 'border-rose-500/50 text-rose-500 hover:bg-rose-500/10'
-                              : 'border-primary/50 text-primary hover:bg-primary/10'
-                            }`}
-                          onClick={() => setSelectedDetails(exp)}
-                        >
-                          <Sparkles className="w-4 h-4" />
-                          {isRealityMode ? "What I Actually Did" : "View Details"}
-                        </Button>
-
-                        {exp.profileUrl && (
-                          <Button
-                            asChild
-                            variant="default"
-                            size="sm"
-                            className={`flex-1 sm:flex-none gap-2 font-bold transition-all duration-300 h-10 sm:h-9 py-2 sm:py-0 ${isRealityMode
-                                ? 'bg-rose-500 text-white hover:bg-rose-600 shadow-[0_0_15px_rgba(244,63,94,0.6)] hover:shadow-[0_0_25px_rgba(244,63,94,0.8)]'
-                                : 'bg-primary text-white hover:bg-primary/90 shadow-[0_0_15px_rgba(var(--primary),0.6)] hover:shadow-[0_0_25px_rgba(var(--primary),0.8)]'
-                              }`}
-                          >
-                            <a href={exp.profileUrl} target="_blank" rel="noopener noreferrer">
-                              <ExternalLink className="w-4 h-4" />
-                              {isRealityMode ? "See It For Yourself" : (exp.profileLabel ?? 'View Profile')}
-                            </a>
-                          </Button>
-                        )}
-
-                        {exp.offerLetter && (
-                          <Button
-                            variant="default"
-                            size="sm"
-                            className={`flex-1 sm:flex-none gap-2 font-bold transition-all duration-300 h-10 sm:h-9 py-2 sm:py-0 ${isRealityMode
-                                ? 'bg-rose-500 text-white hover:bg-rose-600 shadow-[0_0_15px_rgba(244,63,94,0.6)] hover:shadow-[0_0_25px_rgba(244,63,94,0.8)]'
-                                : 'bg-primary text-white hover:bg-primary/90 shadow-[0_0_15px_rgba(var(--primary),0.6)] hover:shadow-[0_0_25px_rgba(var(--primary),0.8)]'
-                              }`}
-                            onClick={() => setSelectedOfferLetter({ url: exp.offerLetter!, title: `${exp.company} Offer Letter` })}
-                          >
-                            <ShieldCheck className="w-4 h-4" />
-                            {isRealityMode ? "Proof I Actually Did It" : "View Offer Letter"}
-                          </Button>
-                        )}
-                      </div>
+                      ))}
                     </div>
-                  </motion.div>
+                  ) : null}
+
+                  <ul className="mt-4 space-y-2">
+                    {wins.map((win) => (
+                      <li key={win} className="flex gap-2.5 text-sm sm:text-[15px] leading-relaxed">
+                        <span
+                          aria-hidden="true"
+                          className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-xs font-bold ${
+                            isRealityMode ? 'bg-rose-500/15 text-rose-500' : 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'
+                          }`}
+                        >
+                          {isRealityMode ? '!' : '✓'}
+                        </span>
+                        <span>{win}</span>
+                      </li>
+                    ))}
+                  </ul>
+
+                  <div className="mt-4 flex flex-wrap gap-1.5">
+                    {exp.details.technologies.slice(0, 7).map((tech) => (
+                      <span key={tech} className="rounded-full border border-foreground/15 bg-muted px-2.5 py-0.5 text-xs font-semibold text-foreground/80">
+                        {tech}
+                      </span>
+                    ))}
+                    {exp.details.technologies.length > 7 && (
+                      <span className="rounded-full border border-foreground/15 bg-muted px-2.5 py-0.5 text-xs font-semibold text-foreground/60">
+                        +{exp.details.technologies.length - 7}
+                      </span>
+                    )}
+                  </div>
+
+                  <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-3">
+                    <Button
+                      size="sm"
+                      onClick={() => setSelectedDetails(exp)}
+                      className={`gap-2 border-2 border-foreground font-bold text-white shadow-[3px_3px_0_0_hsl(var(--foreground))] ${
+                        isRealityMode ? 'bg-rose-500 hover:bg-rose-600' : 'bg-primary hover:bg-primary/90'
+                      }`}
+                    >
+                      <Sparkles className="h-4 w-4" />
+                      {isRealityMode ? 'What I Actually Did' : 'Full Details'}
+                    </Button>
+                    {exp.profileUrl && (
+                      <a
+                        href={exp.profileUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 text-sm font-bold text-muted-foreground hover:text-foreground"
+                      >
+                        <ExternalLink className="h-4 w-4" /> {exp.profileLabel ?? 'Profile'}
+                      </a>
+                    )}
+                    {exp.offerLetter && (
+                      <button
+                        type="button"
+                        onClick={() => setSelectedOfferLetter({ url: exp.offerLetter!, title: `${exp.companyName ?? exp.company} Offer Letter` })}
+                        className="inline-flex items-center gap-1.5 text-sm font-bold text-muted-foreground hover:text-foreground"
+                      >
+                        <ShieldCheck className="h-4 w-4" /> {isRealityMode ? 'Proof I Actually Did It' : 'Offer Letter'}
+                      </button>
+                    )}
+                  </div>
                 </div>
 
-                {/* Empty Space for Timeline Alignment */}
-                <div className="flex-1 hidden md:block" />
-              </AnimatedDiv>
-            ))}
-          </div>
-        </div>
+                {built.length > 0 && (
+                  <div className="min-w-0">
+                    <p className="mb-2.5 text-xs font-bold uppercase tracking-widest text-muted-foreground">
+                      {isRealityMode ? 'Built here (and survived)' : 'Built here'}
+                    </p>
+                    <div className={built.length > 1 ? 'grid grid-cols-2 gap-3' : ''}>
+                      {built.map((item, itemIndex) => {
+                        const external = /^https?:/.test(item.href);
+                        return (
+                          <a
+                            key={item.title}
+                            href={item.href}
+                            {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+                            className={`group block overflow-hidden rounded-xl border-2 border-foreground bg-background transition-transform hover:-translate-y-0.5 ${
+                              built.length > 1 && itemIndex === 0 ? 'col-span-2' : ''
+                            }`}
+                          >
+                            <div className="flex items-center gap-1.5 border-b-2 border-foreground bg-muted px-2.5 py-1.5" aria-hidden="true">
+                              <span className="h-2 w-2 rounded-full bg-[#ff5f56]" />
+                              <span className="h-2 w-2 rounded-full bg-[#ffbd2e]" />
+                              <span className="h-2 w-2 rounded-full bg-[#27c93f]" />
+                              <span className="ml-2 truncate rounded bg-background px-2 py-0.5 text-[11px] text-muted-foreground">
+                                {external ? new URL(item.href).hostname.replace(/^www\./, '') : `hakkan.is-a.dev${item.href}`}
+                              </span>
+                            </div>
+                            <div className="relative aspect-video">
+                              <Image
+                                src={item.image}
+                                alt={`${item.title} screenshot`}
+                                fill
+                                sizes={built.length > 1 && itemIndex > 0 ? '(max-width: 1024px) 50vw, 280px' : '(max-width: 1024px) 100vw, 560px'}
+                                className="object-cover object-top"
+                              />
+                            </div>
+                            <div className="flex items-baseline justify-between gap-2 px-3 py-2">
+                              <span className="font-headline text-lg tracking-wide group-hover:text-primary">{item.title}</span>
+                              <span className="text-right text-xs text-muted-foreground line-clamp-2">{item.note}</span>
+                            </div>
+                          </a>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </AnimatedDiv>
       </div>
 
       {/* Work Details Modal */}
@@ -215,7 +312,7 @@ const ExperienceSection = () => {
                   {selectedDetails?.role}
                 </DialogTitle>
                 <p className="text-sm text-muted-foreground mt-1">
-                  {selectedDetails?.company}
+                  {selectedDetails?.companyName ?? selectedDetails?.company}
                 </p>
               </DialogHeader>
               <Button variant="ghost" size="icon" onClick={() => setSelectedDetails(null)}>

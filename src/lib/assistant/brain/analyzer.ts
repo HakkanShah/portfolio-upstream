@@ -47,6 +47,8 @@ export interface ExperienceEntry {
     role: string;
     company: string;
     period: string;
+    /** Real dates ("Nov 2025 – Apr 2026"); preferred over `period` when shown. */
+    dates?: string;
     description: string;
     details: {
         overview: string;
