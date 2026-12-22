@@ -1,6 +1,6 @@
 import * as THREE from 'three';
-import { makeStage, h, headlineFont } from './stage';
-import type { Scene, SkillFace } from './types';
+import { makeStage, headlineFont } from './stage';
+import type { Say, Scene, SkillFace } from './types';
 
 type FaceKey = 'px' | 'nx' | 'py' | 'ny' | 'pz' | 'nz';
 type Move = { axis: number; layer: number; dir: number; speed?: number; undo?: boolean; t?: number; parts?: THREE.Object3D[] };
@@ -10,7 +10,7 @@ type Move = { axis: number; layer: number; dir: number; speed?: number; undo?: b
  * tap a face to turn it and see that stack; Scramble, and Solve (which plays
  * the move history backwards).
  */
-export function mountCube(el: HTMLElement, { faces }: { faces: Record<FaceKey, SkillFace> }): Scene {
+export function mountCube(el: HTMLElement, { faces, say }: { faces: Record<FaceKey, SkillFace>; say: Say }): Scene {
   const S = makeStage(el, { fov: 32 });
   const { scene, camera, renderer } = S;
   camera.position.set(0, 0, 13);
@@ -88,33 +88,18 @@ export function mountCube(el: HTMLElement, { faces }: { faces: Record<FaceKey, S
       c.quaternion.setFromRotationMatrix(snap);
     }
     if (!m.undo) history.push(m);
-    turning = null; count.textContent = `${history.length} ${history.length === 1 ? 'move' : 'moves'}`;
+    turning = null;
   }
   const push = (axis: number, layer: number, dir: number, opts: Partial<Move> = {}) => queue.push({ axis, layer, dir, ...opts });
 
-  // --- Controls and the skill bubble
-  const ui = S.add(h('div', { class: 'h3d-ui' }));
-  const count = ui.appendChild(h('span', { class: 'h3d-tag', 'aria-live': 'polite' }, '0 moves'));
-  const scr = ui.appendChild(h('button', { type: 'button' }, 'Scramble'));
-  const sol = ui.appendChild(h('button', { type: 'button' }, 'Solve'));
-  const hint = S.add(h('div', { class: 'h3d-hint' }));
-  hint.innerHTML = '<span>Drag to spin</span><span>Tap a face to see that stack</span>';
-  const bubble = S.add(h('div', { class: 'h3d-bubble', role: 'status', hidden: '' }));
-  S.on(scr, 'click', () => { for (let i = 0; i < 18; i++) push((Math.random() * 3) | 0, Math.random() < 0.5 ? -1 : 1, Math.random() < 0.5 ? 1 : -1, { speed: 9 }); });
-  S.on(sol, 'click', () => {
+  // --- Scramble and Solve live in the caption line under the cube.
+  const scramble = () => { for (let i = 0; i < 18; i++) push((Math.random() * 3) | 0, Math.random() < 0.5 ? -1 : 1, Math.random() < 0.5 ? 1 : -1, { speed: 9 }); };
+  const solve = () => {
     queue.length = 0;
     for (let i = history.length - 1; i >= 0; i--) { const m = history[i]; push(m.axis, m.layer, -m.dir, { undo: true, speed: 7 }); }
     history.length = 0;
-  });
-  function showFace(k: FaceKey) {
-    const f = faces[k];
-    bubble.replaceChildren(h('b', {}, f.title), ...f.items.map((s) => h('span', {}, s)));
-    bubble.hidden = false;
-    // It covers part of the cube on small screens, so it steps aside on its own.
-    clearTimeout(bubbleTimer);
-    bubbleTimer = window.setTimeout(() => { bubble.hidden = true; }, 5000);
-  }
-  let bubbleTimer = 0;
+  };
+  const showFace = (k: FaceKey) => say({ title: faces[k].title, text: faces[k].items.join(' · ') });
 
   // --- Drag spins it (with inertia); a tap turns the tapped face.
   const ray = new THREE.Raycaster();
@@ -148,7 +133,9 @@ export function mountCube(el: HTMLElement, { faces }: { faces: Record<FaceKey, S
     }
     drag = null;
   });
-  S.onResize = (w, hh) => { camera.position.z = w / hh < 0.9 ? 15.5 : 12.5; };
+  // Narrow and square-ish screens (phones) step back so the whole cube, even
+  // spun on a corner, stays inside the view.
+  S.onResize = (w, hh) => { const r = w / hh; camera.position.z = r < 0.9 ? 16.5 : r < 1.25 ? 15 : 12.5; };
 
   // A short flourish that undoes itself, so the labels end upright.
   if (!S.reduced) for (const [ax, l, d] of [[0, 1, 1], [1, -1, 1], [1, -1, -1], [0, 1, -1]]) push(ax, l, d, { speed: 4, undo: true });
@@ -168,5 +155,9 @@ export function mountCube(el: HTMLElement, { faces }: { faces: Record<FaceKey, S
     cube.position.y = S.reduced ? 0 : Math.sin(time * 1.3) * 0.08;
   });
 
-  return { busy: false, dispose() { clearTimeout(bubbleTimer); S.dispose(); } };
+  return {
+    busy: false,
+    controls: [{ label: 'Scramble', run: scramble }, { label: 'Solve', run: solve }],
+    dispose: S.dispose,
+  };
 }
