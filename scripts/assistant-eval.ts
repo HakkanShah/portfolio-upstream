@@ -49,7 +49,7 @@ const CASES: Case[] = [
     { q: 'what is ek aur', expect: ['Ek Aur'], any: ['Reels', 'Shorts'], mustAnswer: true, action: 'open_url' },
     { q: 'does he build android apps', any: ['Ek Aur', 'Kotlin', 'Android'], mustAnswer: true },
     { q: 'tell me about commit habit', expect: ['Commit Habit'], mustAnswer: true },
-    { q: 'what is mockhick', expect: ['MockHick'], mustAnswer: true },
+    { q: 'what is voyd', expect: ['VOYD'], mustAnswer: true },
     { q: 'open ohmschool', expect: ['OHMSchool'], mustAnswer: true, action: 'open_url' },
     { q: 'why did he build aura', any: ['AURA'], mustAnswer: true },
 
@@ -132,7 +132,7 @@ const CASES: Case[] = [
 
     // --- a project's code, and a project's stack ---
     { q: 'can i see the code for aura', expect: ['AURA'], any: ["isn't public"], mustAnswer: true },
-    { q: 'source code of mockhick', expect: ['MockHick', 'github.com'], mustAnswer: true, action: 'open_url' },
+    { q: 'source code of golgol launcher', expect: ['GolGol Launcher', 'github.com'], mustAnswer: true, action: 'open_url' },
     { q: 'does aura use python', expect: ['Yes', 'AURA'], mustAnswer: true },
 
     // --- two skills sharing a first word are still two skills ---
@@ -140,6 +140,18 @@ const CASES: Case[] = [
     { q: 'does he know react native', expect: ['React Native'], mustAnswer: true },
     { q: 'does he know firebase', expect: ['Firebase'], reject: ['Firebase Studio'], mustAnswer: true },
     { q: 'does he use node', expect: ['Node.js'], mustAnswer: true },
+
+    // --- the projects added in December ---
+    { q: 'tell me about launch a startup', expect: ['Launch A Startup'], mustAnswer: true },
+    { q: 'what is stewards of the future', expect: ['Stewards of the Future'], mustAnswer: true },
+    { q: 'tell me about dear hr', expect: ['DearHR'], mustAnswer: true },
+    { q: 'maro bc', expect: ['Maro BC'], mustAnswer: true },
+    { q: 'is dearhr open source', expect: ['DearHR'], any: ["isn't public"], mustAnswer: true },
+    { q: 'open voyd', expect: ['VOYD'], mustAnswer: true, action: 'open_url' },
+    // removed projects are not claimed
+    { q: 'tell me about mockhick', reject: ['**MockHick**'] },
+    // OHMSchool stays his best project even though new ones are listed first
+    { q: 'which is his best project', expect: ['OHMSchool'], mustAnswer: true },
 
     // --- the friends' easter egg (/legend) ---
     { q: 'who is the khatarnaak developer', expect: ['Hakkan Shah'], mustAnswer: true, action: 'open_url' },

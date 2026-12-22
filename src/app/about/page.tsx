@@ -15,6 +15,7 @@ import {
     PROFILE_PHOTO,
     SITE_URL,
     WEBSITE_ID,
+    persistProductNames,
     persistProducts,
     projectSlug,
 } from '@/lib/seo';
@@ -71,7 +72,7 @@ export default function AboutPage() {
             .map((e) => ({ when: e.period, what: `${e.degree} — ${e.institution}`, detail: e.details })),
         { when: 'Before Persist', what: earlierRoles.map((r) => `${r.role}, ${r.company}`).join(' · '), detail: '' },
         { when: 'Feb 2026', what: `Won ${CURRENT_ROLE.company}'s Startupathon against 250+ builders and joined as a ${JOB_TITLE}`, detail: '' },
-        { when: 'Now', what: `Building ${products.map((p) => p.title).join(' and ')} at ${CURRENT_ROLE.company}`, detail: CURRENT_ROLE.details.achievements.slice(-1)[0] ?? '' },
+        { when: 'Now', what: `Building ${persistProductNames()} at ${CURRENT_ROLE.company}`, detail: CURRENT_ROLE.details.achievements.slice(-1)[0] ?? '' },
     ];
 
     const structuredData = {
@@ -101,7 +102,7 @@ export default function AboutPage() {
                             interfaces, the full stack systems behind them, and the product UI around them. He created{' '}
                             {products.map((p, i) => (
                                 <span key={p.title}>
-                                    {i > 0 ? ' and ' : ''}
+                                    {i === 0 ? '' : i === products.length - 1 ? ' and ' : ', '}
                                     <Link href={`/projects/${projectSlug(p)}`} className="text-primary underline underline-offset-4">{p.title}</Link>
                                 </span>
                             ))}

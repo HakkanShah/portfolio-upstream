@@ -239,6 +239,8 @@ export interface ProjectEntry {
     liveUrl: string;
     repoUrl: string;
     category: string;
+    /** The one named as his best project (data.ts `flagship`). */
+    flagship: boolean;
 }
 
 /** Readable buckets, derived so a new project is categorised on its own. */
@@ -247,7 +249,9 @@ const categoryOf = (tags: string[], description: string): string => {
     const text = description.toLowerCase();
 
     if (/wpf|dotnet|\.net|electron|desktop/.test(stack)) return 'Desktop apps';
-    if (/\bgame\b|puzzle|whack/.test(text) || /three\.js/.test(stack)) return 'Games & 3D';
+    if (/\bgame\b|puzzle|whack/.test(text)) return 'Games & 3D';
+    if (/android|kotlin|jetpack/.test(stack)) return 'Mobile apps';
+    if (/three\.js|\b3d\b/.test(stack)) return 'Games & 3D';
     if (/gemini|openai|tensorflow|genkit|llm|agent|\bai\b/.test(`${stack} ${text}`)) return 'AI apps';
     if (/github api|developer|automation|yt-dlp|cli/.test(`${stack} ${text}`)) return 'Developer tools';
     return 'Web apps';
@@ -264,7 +268,7 @@ export const getProjects = (): ProjectEntry[] => {
             normalizedTitle,
             normalizedTitle.replace(/\s+/g, ''),
             normalizedTitle.replace(/\s+/g, '-'),
-            // "MockHick" is typed as "mock hick", and "OHMSchool" as "ohm
+            // "GolGol" is typed as "gol gol", and "OHMSchool" as "ohm
             // school" — the second needs an acronym-aware split, which the
             // plain camelCase one misses entirely.
             normalize(
@@ -286,6 +290,7 @@ export const getProjects = (): ProjectEntry[] => {
             liveUrl: project.liveUrl,
             repoUrl: project.repoUrl,
             category: categoryOf(project.tags, `${project.description} ${project.longDescription}`),
+            flagship: Boolean(project.flagship),
         };
     });
 

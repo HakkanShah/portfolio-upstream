@@ -69,12 +69,13 @@ export const FEATURED_PROJECT_COUNT = 5;
 export const featuredProjects = () => PROJECTS.slice(0, FEATURED_PROJECT_COUNT);
 
 /** Projects built at Persist rather than on his own. */
-const PERSIST_PRODUCTS = new Set(['OHMSchool', 'AURA']);
+const PERSIST_PRODUCTS = new Set(['Launch A Startup', 'Stewards of the Future', 'OHMSchool', 'AURA']);
 export const isPersistProduct = (project: Project) => PERSIST_PRODUCTS.has(project.title);
 
 /** "Creator of OHMSchool and AURA": the products he leads at Persist. */
 export const persistProducts = () => PROJECTS.filter(isPersistProduct);
-export const persistProductNames = () => persistProducts().map((p) => p.title).join(' and ');
+export const persistProductNames = () =>
+    new Intl.ListFormat('en', { style: 'long', type: 'conjunction' }).format(persistProducts().map((p) => p.title));
 
 const PLATFORM_HINTS: [RegExp, string][] = [
     [/android|kotlin|jetpack/i, 'Android'],

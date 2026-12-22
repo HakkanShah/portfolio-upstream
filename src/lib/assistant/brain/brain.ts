@@ -10,6 +10,7 @@
 import { analyze, type Analysis } from './analyzer';
 import {
     legendAnswer,
+    categoryAnswer,
     projectTechAnswer,
     projectSourceAnswer,
     currentRoleAnswer,
@@ -37,7 +38,7 @@ import {
     extractUnknownTech,
     buildAnswer,
 } from './composer';
-import { getCardById, getProjects, OWNER } from './knowledge';
+import { getCardById, getProjects, OWNER, type ProjectEntry } from './knowledge';
 import { confidenceOf, search, warmIndex } from './retriever';
 import { getSectionId } from '../sections';
 import type { Aspect } from './analyzer';
@@ -141,6 +142,24 @@ const GITHUB_STATS_ASK =
  */
 const LEGEND_ASK =
     /\b(?:khatarn[a]{1,2}k|khotornak|gaa?n?d\s*(?:faa?d|fat(?:a|ano))|gaar\s*fat\w*|bhaukaal|bhaukal|jhakaa?s|bawaal|fatafati|jompesh|dhasu|byapok|ghyam|badass|kick\s*ass|developers?\s+ka\s+baap|ek\s+number\s+(?:developer|engineer|coder|chhele)|goat\s+(?:developer|engineer|coder)|super\s+developer|legend(?:ary)?\s+(?:developer|engineer|coder)|(?:the\s+)?best\s+(?:developer|software\s+engineer|ai\s+engineer|engineer|coder|programmer|full\s*stack\s+developer)\s+(?:in|of)\s+(?:kolkata|calcutta|west\s+bengal|bengal|india|the\s+world|the\s+universe))\b/i;
+
+/**
+ * "Is he open to work?" A direct rule: it used to rely on retrieval scores,
+ * and new project descriptions full of "open" and "work" diluted them.
+ */
+const AVAILABILITY_ASK =
+    /\b(?:open\s+to\s+(?:work|opportunit\w*|offers?|roles?|jobs?)|available\s+(?:for|to)\b|availability|is\s+he\s+(?:hiring|available|looking)|looking\s+for\s+(?:a\s+)?(?:job|work|roles?)|(?:can|could)\s+(?:i|we)\s+hire|take\s+(?:freelance|contract)|freelanc\w*)\b/i;
+
+/** "His AI projects", "android apps", "his game" — a kind of project, not a technology. */
+const inCategory = (category: string) => (project: ProjectEntry) => project.category === category;
+const CATEGORY_ASK: [RegExp, (project: ProjectEntry) => boolean, string][] = [
+    [/\b(?:ai|llm|gen\s*ai)\s+(?:projects?|apps?|products?|builds?)\b/i, inCategory('AI apps'), 'AI projects'],
+    // By tag, not category: Maro BC is an Android app filed under games.
+    [/\b(?:android|mobile|phone)\s+(?:projects?|apps?|builds?)\b/i, (p) => p.tags.some((t) => /android|kotlin|react native|ios/i.test(t)), 'Android apps'],
+    [/\b(?:3d|games?)\s+(?:projects?|apps?|builds?)\b|\bhis\s+games?\b|\bgames?\s+he\s+(?:made|built)\b/i, inCategory('Games & 3D'), 'games and 3D projects'],
+    [/\b(?:desktop|windows)\s+(?:projects?|apps?|tools?|builds?)\b/i, inCategory('Desktop apps'), 'desktop apps'],
+    [/\bweb\s+(?:projects?|apps?|builds?)\b/i, inCategory('Web apps'), 'web apps'],
+];
 
 const LOCATION_ASK =
     /\b(?:where\s+(?:is|does|was)?\s*(?:he|hakkan)?\s*(?:live|lives|based|from|located|stay|stays)|location|which\s+(?:city|country)|hometown|what\s+(?:city|country)|time\s*zone|remote(?:ly)?|relocat\w*)\b/i;
@@ -289,6 +308,12 @@ export const respond = (input: string, memory: BrainMemory = createMemory()): Br
         return finish(countAnswer(analysis.countTopic), { topic: analysis.countTopic });
     }
 
+    // --- 6b. A kind of project ("his AI projects", "his game") ---
+    if (!entities.project) {
+        const kind = CATEGORY_ASK.find(([pattern]) => pattern.test(normalized));
+        if (kind) return finish(categoryAnswer(kind[1], kind[2]), { topic: 'projects' });
+    }
+
     // --- 7. Technology questions ---
     if (analysis.kind === 'tech_which' && entities.tech) {
         return finish(techWhichAnswer(entities.tech), { topic: 'projects' });
@@ -403,6 +428,12 @@ export const respond = (input: string, memory: BrainMemory = createMemory()): Br
         !entities.company
     ) {
         return finish(listingAnswer('skills'), { topic: 'skills' });
+    }
+
+    // --- 11a2. Availability ---
+    if (AVAILABILITY_ASK.test(normalized) && !entities.project && !entities.company) {
+        const fromCard = answerFromCard('faq:availability', 0.9);
+        if (fromCard) return finish(fromCard, { card: 'faq:availability', topic: 'contact' });
     }
 
     // --- 11b0. Achievements, and the "is he any good" family ---

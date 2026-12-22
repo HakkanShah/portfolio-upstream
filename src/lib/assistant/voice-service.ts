@@ -145,7 +145,7 @@ const getVocabulary = (): string[] => {
 
     for (const project of PROJECTS) {
         words.add(project.title);
-        // "MockHick" is also said as "Mock Hick"
+        // "GolGol" is also said as "Gol Gol"
         const spaced = project.title.replace(/([a-z])([A-Z])/g, '$1 $2');
         if (spaced !== project.title) words.add(spaced);
         for (const tag of project.tags) {
@@ -475,11 +475,10 @@ const PRONUNCIATION_OVERRIDES: Array<[RegExp, string]> = [
     [/\bLLM\b/g, 'L.L.M.'],
     [/\bRAG\b/g, 'rag'],
     [/\bDOM\b/g, 'D.O.M.'],
-    [/\bMockHick\b/gi, 'Mock Hick'],
-    [/\bReelXtract\b/gi, 'Reel Extract'],
-    [/\bMath-O-Matic\b/gi, 'Math o Matic'],
-    [/\bAluChat\b/gi, 'Aloo Chat'],
-    [/\bHit-The-Jhatu\b/gi, 'Hit The Jhatu'],
+    [/\bVOYD\b/g, 'Void'],
+    [/\bDearHR\b/gi, 'Dear H R'],
+    [/\bMaro BC\b/gi, 'Maaro B C'],
+    [/\bGolGol\b/gi, 'Gol Gol'],
     [/\bCommitHabit\b/gi, 'Commit Habit'],
     [/\bshadcn\/ui\b/gi, 'shad c n u i'],
     [/\bg\.dev\b/gi, 'g dot dev'],
