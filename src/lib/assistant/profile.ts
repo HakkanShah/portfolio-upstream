@@ -64,11 +64,6 @@ const buildExperience = (): string =>
             `What he did: ${d.responsibilities.join('; ')}`,
             `Achievements: ${d.achievements.join('; ')}`,
             `Tech: ${d.technologies.join(', ')}`,
-            // His own wry take on the role. The best voice reference in the
-            // repo — the model should absorb the register, not quote it.
-            `How he privately describes it: ${e.reality}`,
-            `The unvarnished version of the work: ${d.realityResponsibilities.join('; ')}`,
-            `The unvarnished version of the wins: ${d.realityAchievements.join('; ')}`,
             e.offerLetter ? 'An offer letter for this role is viewable on the site.' : null,
         ].filter(Boolean).join('\n');
     }).join('\n\n');

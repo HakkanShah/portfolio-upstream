@@ -52,13 +52,15 @@ const Header = () => {
           <AnimatedTitle />
         </Link>
 
-        <nav className="hidden md:flex items-center space-x-1">
+        {/* The full menu needs ~1000px; below that (tablets) it overflowed the
+            screen, so tablets get the hamburger menu like phones. */}
+        <nav className="hidden lg:flex items-center space-x-0.5 xl:space-x-1">
           {NAV_LINKS.map(link => (
             <Link key={link.href} href={link.href} passHref>
               <Button
                 variant="ghost"
                 className={cn(
-                  'font-headline text-lg tracking-wide transition-colors hover:text-primary',
+                  'font-headline text-base xl:text-lg tracking-wide px-2.5 xl:px-4 transition-colors hover:text-primary',
                   activeId === link.href.substring(1)
                     ? 'text-primary'
                     : 'text-foreground/80'
@@ -70,7 +72,7 @@ const Header = () => {
           ))}
         </nav>
 
-        <div className="hidden md:flex items-center gap-4">
+        <div className="hidden lg:flex items-center gap-3 xl:gap-4">
           <Link href="#contact">
             <Button variant="default" className="font-bold border-2 border-foreground shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] transition-all active:translate-x-[4px] active:translate-y-[4px] active:shadow-none dark:shadow-[4px_4px_0px_0px_rgba(255,255,255,1)] dark:hover:shadow-[2px_2px_0px_0px_rgba(255,255,255,1)]">
               Contact Me
@@ -79,7 +81,7 @@ const Header = () => {
           <ThemeToggle />
         </div>
 
-        <div className="md:hidden flex items-center gap-2">
+        <div className="lg:hidden flex items-center gap-2">
           <ThemeToggle />
           <Button onClick={toggleMenu} variant="ghost" size="icon" aria-label="Toggle Menu">
             <AnimatedHamburgerIcon isOpen={isOpen} />
@@ -94,7 +96,7 @@ const Header = () => {
             animate={{ height: 'auto', opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
             transition={{ duration: 0.3, ease: 'easeInOut' }}
-            className="md:hidden bg-background/95 backdrop-blur-lg border-b-4 border-foreground overflow-hidden"
+            className="lg:hidden bg-background/95 backdrop-blur-lg border-b-4 border-foreground overflow-hidden"
           >
             <motion.nav
               initial="closed"

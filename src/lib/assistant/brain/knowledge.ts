@@ -823,7 +823,7 @@ const availabilityCard = (): KnowledgeCard => {
 
 /**
  * The things he says are worth finding on the site — the terminal, the game
- * hub, the Reality toggle — as quoted one-liners for the site tour.
+ * hub — as quoted one-liners for the site tour.
  */
 const siteExtras = (): string[] => {
     const extras = proseBlocks()

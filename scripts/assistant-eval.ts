@@ -125,7 +125,6 @@ const CASES: Case[] = [
     { q: 'is he self taught', any: ['In his words'], reject: ['Q:'], mustAnswer: true },
     { q: 'is he available for freelance', any: ['In his words'], mustAnswer: true },
     { q: 'tell me about the terminal', any: ['terminal'], reject: ['TODO'], mustAnswer: true },
-    { q: 'what is reality mode', any: ['Reality'], mustAnswer: true },
     // instructions written for the model are not facts to recite
     { q: 'how should the bot sound', reject: ['self-deprecating', 'Never oversell'] },
     { q: 'what are his opinions', reject: ['TODO'] },
