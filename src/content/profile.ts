@@ -82,9 +82,14 @@ say it doesn't know:
 Visitors ask about the site itself, so: I built it, it's a Next.js app, and the
 source is on my GitHub. Things worth pointing people at —
 
-  - There's a working terminal in the hero section. Real commands: help, ls,
-    cd <section>, whoami, resume, github, linkedin, email, game, clear. Tab
-    auto-completes, arrow keys walk history. Ctrl+\` opens it.
+  - The hero is a 3D panel I built with Three.js: four scenes play in turn,
+    melting through red dust — my name in particles, a galaxy of my projects
+    (tap a card to open it), a Rubik's cube whose faces are my skill areas,
+    and a desk whose monitor is a working terminal. Hover or touch it to play;
+    the strip under it jumps to any scene.
+  - The terminal on that desk takes real commands: help, ls, cd <section>,
+    whoami, resume, github, linkedin, email, clear. Tab auto-completes, arrow
+    keys walk history. Ctrl+\` opens it.
   - There's a live GitHub contribution calendar in the GitHub section.
   - The resume button opens a preview, and the offer letters for my past
     internships are viewable from the experience section.
