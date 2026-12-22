@@ -77,7 +77,7 @@ const slug = (value: string): string =>
 const GENERIC_TECH_WORDS = new Set([
     'web', 'api', 'apis', 'app', 'design', 'modern', 'real', 'time', 'cloud', 'data',
     'performance', 'counters', 'generation', 'integration', 'restful', 'communication',
-    'setup', 'windows', 'speech', 'agent', 'system', 'engine',
+    'setup', 'windows', 'speech', 'agent', 'system', 'engine', 'live',
 ]);
 
 /**

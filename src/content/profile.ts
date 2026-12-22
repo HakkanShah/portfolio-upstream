@@ -96,7 +96,8 @@ source is on my GitHub. Things worth pointing people at —
 # Frequently asked
 
 Q: What are you working on right now?
-A: OHMSchool is shipped and enrolling for Fall 2026. AURA is in v0.2 open beta.
+A: OHMSchool is live with paying parent and student accounts, and we maintain it.
+   AURA is in v0.2 open beta.
    There's a third thing in the lab that isn't public yet.
 
 Q: What's OHMSchool in one line?

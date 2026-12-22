@@ -95,6 +95,8 @@ const CASES: Case[] = [
     { q: 'his tech stack', any: ['TypeScript', 'React', 'AI'], mustAnswer: true },
     // the headline project follows data.ts order rather than a hardcoded name
     { q: 'best project', expect: ['OHMSchool'], mustAnswer: true },
+    // "live" is a word, not the "Live Wallpaper" tech: this used to answer with a stack check
+    { q: 'is ohmschool live', expect: ['OHMSchool', 'ohmschool.org'], mustAnswer: true },
     { q: 'his most impressive project', expect: ['OHMSchool'], mustAnswer: true },
 
     { q: 'what should i look at first', expect: ['OHMSchool'], reject: ['oldest'], mustAnswer: true },
