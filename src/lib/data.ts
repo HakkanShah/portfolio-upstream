@@ -506,15 +506,18 @@ export const GITHUB_STATS: {
   username: string;
   publicRepos: number;
   totalPRs: number;
+  /** All-time contributions, counted from `since`. Update by hand. */
+  contributions: { total: number; since: string };
   longestStreak: { days: number; period: string };
   topLanguage: string;
   languages: { name: string; percentage: number }[];
   achievements: GitHubAchievement[];
 } = {
   username: 'HakkanShah',
-  publicRepos: 38,
+  publicRepos: 51,
   totalPRs: 57,
-  longestStreak: { days: 77, period: 'Mar 5 – May 20, 2025' },
+  contributions: { total: 6175, since: 'Feb 15, 2025' },
+  longestStreak: { days: 120, period: 'Dec 16, 2025 – Apr 14, 2026' },
   topLanguage: 'TypeScript',
   languages: [
     { name: 'TypeScript', percentage: 70.62 },

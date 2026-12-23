@@ -73,6 +73,7 @@ const buildGitHub = (): string => {
     return [
         `Username: ${g.username} (https://github.com/${g.username})`,
         `Public repositories: ${g.publicRepos}`,
+        `Contributions: ${g.contributions.total.toLocaleString('en-US')} since ${g.contributions.since}`,
         `Pull requests merged: ${g.totalPRs}`,
         `Longest contribution streak: ${g.longestStreak.days} days (${g.longestStreak.period})`,
         `Most-used language: ${g.topLanguage}`,
