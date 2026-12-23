@@ -14,6 +14,8 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [
       { source: '/profile.jpg', destination: '/hakkan-shah.jpg', permanent: true },
+      // Resume renamed; links already sent to employers keep working.
+      { source: '/Hakkan_Parbej_Shah_Resume.pdf', destination: '/Hakkan_Shah_Resume.pdf', permanent: true },
       // Projects taken off the portfolio: Google had indexed their pages.
       ...['mockhick', 'buildmycv', 'verifyai', 'confesscode', 'aluchat', 'reelxtract'].map((slug) => ({
         source: `/projects/${slug}`,

@@ -29,7 +29,7 @@ const ResumePreviewModal = ({ isOpen, onClose, resumeUrl }: ResumePreviewModalPr
     track(automatic ? { type: 'resume', kind: 'download' } : { type: 'resume', via: 'preview', kind: 'download' });
     const link = document.createElement('a');
     link.href = resumeUrl;
-    link.download = 'Hakkan_Parbej_Shah_Resume.pdf';
+    link.download = 'Hakkan_Shah_Resume.pdf';
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);

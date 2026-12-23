@@ -59,7 +59,7 @@ export const OWNER = {
     linkedin: contactHref('LinkedIn'),
     googleDev: contactHref('G.Dev Profile'),
     persist: contactHref('Persist'),
-    resumePath: '/Hakkan_Parbej_Shah_Resume.pdf',
+    resumePath: '/Hakkan_Shah_Resume.pdf',
 };
 
 /** The current role, straight from the top of the experience list. */

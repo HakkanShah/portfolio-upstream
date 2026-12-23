@@ -47,7 +47,7 @@ export const llmsSummary = (): string =>
         `- [Contact](${SITE_URL}/contact)`,
         `- [Frequently asked questions](${SITE_URL}/faq)`,
         `- [Full profile in plain text](${SITE_URL}/llms-full.txt): everything below in one file`,
-        `- [Resume (PDF)](${SITE_URL}/Hakkan_Parbej_Shah_Resume.pdf)`,
+        `- [Resume (PDF)](${SITE_URL}/Hakkan_Shah_Resume.pdf)`,
         '',
     ].join('\n');
 

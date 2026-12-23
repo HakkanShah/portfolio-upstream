@@ -190,7 +190,7 @@ const HeroSection = () => {
             <ResumePreviewModal
               isOpen={isResumeOpen}
               onClose={() => setIsResumeOpen(false)}
-              resumeUrl="/Hakkan_Parbej_Shah_Resume.pdf"
+              resumeUrl="/Hakkan_Shah_Resume.pdf"
             />
 
             <div className="flex items-center gap-3 sm:gap-4">
