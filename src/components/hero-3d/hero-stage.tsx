@@ -251,7 +251,7 @@ export default function HeroStage({ onResume }: { onResume: () => void }) {
         ref={stageRef}
         role="region"
         aria-label="Interactive 3D showcase. It plays by itself; hover or touch it to play, or pick a scene below."
-        className="h3d no-custom-cursor relative w-full h-[clamp(320px,92vw,440px)] lg:h-[clamp(440px,60vh,580px)]"
+        className="h3d no-custom-cursor relative w-full h-[clamp(320px,92vw,440px)] lg:h-[clamp(380px,calc(100svh-250px),580px)]"
       >
         <div ref={sceneRef} className="h3d-layer" data-on="0" />
         <div ref={dustRef} className="h3d-layer" />

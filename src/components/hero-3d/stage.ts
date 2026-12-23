@@ -28,7 +28,9 @@ export function makeStage(el: HTMLElement, { fov = 40 }: { fov?: number } = {}):
   // the default GPU, so a hero animation doesn't drain the battery.
   const coarse = matchMedia('(pointer: coarse)').matches;
   const renderer = new THREE.WebGLRenderer({ antialias: !coarse, alpha: true, powerPreference: coarse ? 'default' : 'high-performance' });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, coarse ? 1.5 : 2));
+  const maxRatio = Math.min(devicePixelRatio, coarse ? 1.5 : 2);
+  let ratio = maxRatio;
+  renderer.setPixelRatio(ratio);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   const canvas = renderer.domElement;
   canvas.setAttribute('aria-hidden', 'true');
@@ -73,8 +75,24 @@ export function makeStage(el: HTMLElement, { fov = 40 }: { fov?: number } = {}):
     if (!running || paused || !visible || document.hidden) return;
     raf = requestAnimationFrame(tick);
   }
+  // Frame-rate guard: if a device can't keep up (average frame over 25 ms
+  // for a second), draw fewer pixels, a step at a time, down to 1x. Raised
+  // again only after a long run of fast frames, so it never flickers.
+  let frames = 0, spent = 0, fast = 0;
+  function guard(raw: number) {
+    if (raw > 0.2) return;                       // a stall (tab switch, pause), not a slow device
+    frames++; spent += raw;
+    if (frames < 60) return;
+    const avg = spent / frames; frames = 0; spent = 0;
+    if (avg > 0.025 && ratio > 1) { ratio = Math.max(1, ratio - 0.25); fast = 0; }
+    else if (avg < 0.0125 && ratio < maxRatio && ++fast >= 4) { ratio = Math.min(maxRatio, ratio + 0.25); fast = 0; }
+    else return;
+    renderer.setPixelRatio(ratio); size();
+  }
+
   function tick() {
-    const dt = Math.min(clock.getDelta(), 0.05);
+    const raw = clock.getDelta(), dt = Math.min(raw, 0.05);
+    guard(raw);
     smooth.lerp(pointer, 1 - Math.pow(0.001, dt));
     frame?.(dt, clock.elapsedTime);
     renderer.render(scene, camera);
@@ -85,7 +103,7 @@ export function makeStage(el: HTMLElement, { fov = 40 }: { fov?: number } = {}):
     renderer, scene, camera, pointer, smooth, coarse, pointerActive: false,
     reduced: matchMedia('(prefers-reduced-motion: reduce)').matches,
     onFrame(fn) { frame = fn; size(); loop(); },
-    setPaused(p) { if (paused === p) return; paused = p; if (!p) clock.getDelta(); loop(); },
+    setPaused(p) { if (paused === p) return; paused = p; if (!p) { clock.getDelta(); frames = spent = 0; } loop(); },
     on(target, type, fn) {
       target.addEventListener(type, fn as EventListener);
       cleanups.push(() => target.removeEventListener(type, fn as EventListener));

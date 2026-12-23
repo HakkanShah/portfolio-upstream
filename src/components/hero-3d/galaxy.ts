@@ -38,10 +38,13 @@ export function mountGalaxy(el: HTMLElement, { projects, onOpen, say }: { projec
   gGeo.setAttribute('aSize', new THREE.BufferAttribute(size, 1));
   const gMat = new THREE.ShaderMaterial({
     transparent: true, depthWrite: false, blending: light ? THREE.NormalBlending : THREE.AdditiveBlending, vertexColors: true,
-    uniforms: { uPx: { value: renderer.getPixelRatio() } },
+    uniforms: { uPx: { value: renderer.getPixelRatio() }, uLight: { value: light ? 1 : 0 } },
     vertexShader: `attribute float aSize; uniform float uPx; varying vec3 vC;
       void main(){ vC = color; vec4 mv = modelViewMatrix * vec4(position,1.); gl_PointSize = aSize * uPx * (14. / -mv.z); gl_Position = projectionMatrix * mv; }`,
-    fragmentShader: `varying vec3 vC; void main(){ float d = length(gl_PointCoord - .5); if(d>.5) discard; gl_FragColor = vec4(vC, smoothstep(.5,0.,d)); }`,
+    // A soft glow with a hot centre on the dark ground (not a flat disc).
+    fragmentShader: `uniform float uLight; varying vec3 vC;
+      void main(){ float d = length(gl_PointCoord - .5); if(d>.5) discard; float k = 1. - d * 2.;
+        vec3 c = vC + (1. - uLight) * pow(k, 4.) * .25; gl_FragColor = vec4(c, smoothstep(.5, .05, d)); }`,
   });
   const galaxy = new THREE.Group(); scene.add(galaxy);
   galaxy.add(new THREE.Points(gGeo, gMat));
@@ -122,6 +125,7 @@ export function mountGalaxy(el: HTMLElement, { projects, onOpen, say }: { projec
 
   const tilt = 0.32, v = new THREE.Vector3(), tiltEuler = new THREE.Euler();
   S.onFrame((dt, time) => {
+    gMat.uniforms.uPx.value = renderer.getPixelRatio();
     if (!drag) { vel *= 0.95; angle += vel + (S.reduced ? 0 : dt * 0.08); }
     galaxy.rotation.set(tilt + S.smooth.y * 0.08, angle, 0);
     galaxy.position.x = S.smooth.x * 0.3;
