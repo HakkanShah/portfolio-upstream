@@ -4,78 +4,29 @@ import { useTheme } from 'next-themes';
 import { GitHubCalendar } from 'react-github-calendar';
 import AnimatedDiv from './animated-div';
 import { motion } from 'framer-motion';
-import { Github, GitPullRequest, Flame, Trophy } from 'lucide-react';
+import { Github } from 'lucide-react';
 import { useEffect, useState, useRef } from 'react';
 import Image from 'next/image';
 
 import { GITHUB_STATS } from '@/lib/data';
 
 const GITHUB_USERNAME = GITHUB_STATS.username;
-
-interface GitHubStats {
-    publicRepos: number;
-    totalPRs: number;
-    topLanguage: string;
-    languages: { name: string; percentage: number; color: string }[];
-}
-
-// Language colors from GitHub
-const LANGUAGE_COLORS: Record<string, string> = {
-    TypeScript: '#3178c6',
-    JavaScript: '#f1e05a',
-    CSS: '#563d7c',
-    HTML: '#e34c26',
-    Python: '#3572A5',
-    Java: '#b07219',
-    'C++': '#f34b7d',
-    C: '#555555',
-    Go: '#00ADD8',
-    Rust: '#dea584',
-    Ruby: '#701516',
-    PHP: '#4F5D95',
-    Swift: '#ffac45',
-    Kotlin: '#A97BFF',
-    EJS: '#a91e50',
-    Shell: '#89e051',
-    SCSS: '#c6538c',
-    Vue: '#41b883',
-};
-
-// GitHub achievement badges
 const ACHIEVEMENTS = GITHUB_STATS.achievements;
+
+/** The numbers, as one quiet line of text under the heading. */
+const STATS: { value: string; label: string; title?: string }[] = [
+    { value: GITHUB_STATS.contributions.total.toLocaleString('en-US'), label: 'contributions', title: `Since ${GITHUB_STATS.contributions.since}` },
+    { value: `${GITHUB_STATS.longestStreak.days}-day`, label: 'longest streak', title: GITHUB_STATS.longestStreak.period },
+    { value: String(GITHUB_STATS.publicRepos), label: 'public repos' },
+    { value: String(GITHUB_STATS.totalPRs), label: 'PRs merged' },
+];
 
 const GitHubActivitySection = () => {
     const { resolvedTheme } = useTheme();
     const [mounted, setMounted] = useState(false);
-    const [stats, setStats] = useState<GitHubStats | null>(null);
     const calendarScrollRef = useRef<HTMLDivElement>(null);
 
-    useEffect(() => {
-        setMounted(true);
-
-        const fetchStats = async () => {
-            try {
-                const userRes = await fetch(`https://api.github.com/users/${GITHUB_USERNAME}`);
-                const userData = await userRes.json();
-
-                const languages = GITHUB_STATS.languages.map((l) => ({
-                    ...l,
-                    color: LANGUAGE_COLORS[l.name],
-                }));
-
-                setStats({
-                    publicRepos: GITHUB_STATS.publicRepos,
-                    totalPRs: GITHUB_STATS.totalPRs,
-                    topLanguage: GITHUB_STATS.topLanguage,
-                    languages,
-                });
-            } catch (error) {
-                console.error('Failed to fetch GitHub stats:', error);
-            }
-        };
-
-        fetchStats();
-    }, []);
+    useEffect(() => setMounted(true), []);
 
     // Scroll to show recent contributions on mobile
     useEffect(() => {
@@ -94,34 +45,6 @@ const GitHubActivitySection = () => {
         dark: ['#161b22', '#0e4429', '#006d32', '#26a641', '#39d353'],
     };
 
-    const statItems = [
-        {
-            icon: Github,
-            label: 'Repositories(Public)',
-            value: stats?.publicRepos ?? '...',
-            color: 'text-purple-500'
-        },
-        {
-            icon: Flame,
-            label: 'Longest Streak',
-            value: `${GITHUB_STATS.longestStreak.days} days`,
-            subtitle: GITHUB_STATS.longestStreak.period,
-            color: 'text-orange-500'
-        },
-        {
-            icon: GitPullRequest,
-            label: 'Total PRs Merged',
-            value: stats?.totalPRs ?? '...',
-            color: 'text-green-500'
-        },
-        {
-            icon: Trophy,
-            label: 'Achievements',
-            value: ACHIEVEMENTS.length,
-            color: 'text-yellow-500'
-        },
-    ];
-
     if (!mounted) {
         return null;
     }
@@ -138,124 +61,48 @@ const GitHubActivitySection = () => {
                     </p>
                 </AnimatedDiv>
 
-                {/* Stats Cards */}
-                <AnimatedDiv delay={200} className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-10">
-                    {statItems.map((stat, index) => (
-                        <motion.div
-                            key={stat.label}
-                            initial={{ opacity: 0, y: 20 }}
-                            whileInView={{ opacity: 1, y: 0 }}
-                            viewport={{ once: true }}
-                            transition={{ delay: index * 0.1, duration: 0.4 }}
-                            whileHover={{ y: -5, scale: 1.02 }}
-                            className="bg-background p-4 sm:p-6 rounded-xl border-2 border-foreground shadow-md hover:shadow-xl transition-all"
-                        >
-                            <div className="flex items-center gap-3 mb-2">
-                                <stat.icon className={`w-5 h-5 sm:w-6 sm:h-6 ${stat.color}`} />
-                                <span className="text-xs sm:text-sm text-muted-foreground font-medium">
-                                    {stat.label}
+                {/* Achievements */}
+                <AnimatedDiv delay={150} className="max-w-xl mx-auto bg-background p-4 sm:p-6 rounded-xl border-2 border-foreground shadow-lg">
+                    <h3 className="font-headline text-xl sm:text-2xl font-bold text-foreground mb-4 text-center">
+                        Achievements
+                    </h3>
+                    <ul className="flex flex-wrap gap-4 justify-center">
+                        {ACHIEVEMENTS.map((achievement) => (
+                            <li key={achievement.name} className="relative group">
+                                <Image
+                                    src={achievement.img}
+                                    alt={achievement.name}
+                                    width={64}
+                                    height={64}
+                                    unoptimized
+                                    className="w-14 h-14 sm:w-16 sm:h-16 rounded-full border-2 border-foreground/20 shadow-md transition-transform hover:scale-110 hover:rotate-6"
+                                />
+                                {achievement.badge && (
+                                    <span className="absolute -bottom-1 -right-1 bg-primary text-primary-foreground text-[10px] sm:text-xs font-bold px-1.5 py-0.5 rounded-full border-2 border-background shadow-md">
+                                        {achievement.badge}
+                                    </span>
+                                )}
+                                <span className="absolute -bottom-6 left-1/2 -translate-x-1/2 opacity-0 group-hover:opacity-100 transition-opacity bg-foreground text-background text-xs px-2 py-1 rounded whitespace-nowrap z-10">
+                                    {achievement.name}
                                 </span>
-                            </div>
-                            <p className="text-2xl sm:text-3xl font-bold text-foreground">
-                                {stat.value}
-                            </p>
-                            {'subtitle' in stat && stat.subtitle && (
-                                <p className="text-xs text-muted-foreground mt-1">
-                                    {stat.subtitle}
-                                </p>
-                            )}
-                        </motion.div>
-                    ))}
+                            </li>
+                        ))}
+                    </ul>
                 </AnimatedDiv>
 
-                {/* Languages & Achievements Row */}
-                <AnimatedDiv delay={300} className="grid md:grid-cols-2 gap-6 mb-10">
-                    {/* Most Used Languages */}
-                    <motion.div
-                        initial={{ opacity: 0, x: -20 }}
-                        whileInView={{ opacity: 1, x: 0 }}
-                        viewport={{ once: true }}
-                        transition={{ duration: 0.5 }}
-                        className="bg-background p-4 sm:p-6 rounded-xl border-2 border-foreground shadow-lg"
-                    >
-                        <h3 className="font-headline text-xl sm:text-2xl font-bold text-foreground mb-4">
-                            Most Used Languages
-                        </h3>
-
-                        {/* Language Bar */}
-                        <div className="h-4 rounded-full overflow-hidden flex mb-4">
-                            {stats?.languages.map((lang, i) => (
-                                <div
-                                    key={lang.name}
-                                    className="h-full transition-all duration-500"
-                                    style={{
-                                        width: `${lang.percentage}%`,
-                                        backgroundColor: lang.color,
-                                    }}
-                                    title={`${lang.name}: ${lang.percentage}%`}
-                                />
-                            ))}
-                        </div>
-
-                        {/* Language Legend */}
-                        <div className="grid grid-cols-2 gap-2">
-                            {stats?.languages.map((lang) => (
-                                <div key={lang.name} className="flex items-center gap-2">
-                                    <div
-                                        className="w-3 h-3 rounded-full"
-                                        style={{ backgroundColor: lang.color }}
-                                    />
-                                    <span className="text-sm text-foreground">{lang.name}</span>
-                                    <span className="text-xs text-muted-foreground">{lang.percentage}%</span>
-                                </div>
-                            ))}
-                        </div>
-                    </motion.div>
-
-                    {/* Achievements */}
-                    <motion.div
-                        initial={{ opacity: 0, x: 20 }}
-                        whileInView={{ opacity: 1, x: 0 }}
-                        viewport={{ once: true }}
-                        transition={{ duration: 0.5 }}
-                        className="bg-background p-4 sm:p-6 rounded-xl border-2 border-foreground shadow-lg"
-                    >
-                        <h3 className="font-headline text-xl sm:text-2xl font-bold text-foreground mb-4">
-                            Achievements
-                        </h3>
-
-                        <div className="flex flex-wrap gap-4 justify-center">
-                            {ACHIEVEMENTS.map((achievement, index) => (
-                                <motion.div
-                                    key={achievement.name}
-                                    initial={{ opacity: 0, scale: 0 }}
-                                    whileInView={{ opacity: 1, scale: 1 }}
-                                    viewport={{ once: true }}
-                                    transition={{ delay: index * 0.1, type: 'spring', stiffness: 200 }}
-                                    whileHover={{ scale: 1.1, rotate: 5 }}
-                                    className="relative group"
-                                >
-                                    <Image
-                                        src={achievement.img}
-                                        alt={achievement.name}
-                                        width={64}
-                                        height={64}
-                                        unoptimized
-                                        className="w-14 h-14 sm:w-16 sm:h-16 rounded-full border-2 border-foreground/20 shadow-md"
-                                    />
-                                    {/* Badge for multiplier (e.g., x2) */}
-                                    {achievement.badge && (
-                                        <div className="absolute -bottom-1 -right-1 bg-primary text-primary-foreground text-[10px] sm:text-xs font-bold px-1.5 py-0.5 rounded-full border-2 border-background shadow-md">
-                                            {achievement.badge}
-                                        </div>
-                                    )}
-                                    <div className="absolute -bottom-6 left-1/2 -translate-x-1/2 opacity-0 group-hover:opacity-100 transition-opacity bg-foreground text-background text-xs px-2 py-1 rounded whitespace-nowrap z-10">
-                                        {achievement.name}
-                                    </div>
-                                </motion.div>
-                            ))}
-                        </div>
-                    </motion.div>
+                {/* The numbers: small text between the badges and the graph. */}
+                <AnimatedDiv delay={200} className="mt-8 mb-6 flex flex-col items-center gap-1.5 text-center px-2">
+                    <ul className="grid grid-cols-2 gap-x-6 gap-y-1 sm:flex sm:flex-wrap sm:justify-center sm:gap-x-3 text-sm text-muted-foreground">
+                        {STATS.map((s, i) => (
+                            <li key={s.label} title={s.title} className="flex items-center justify-center gap-3">
+                                {i > 0 && <span aria-hidden="true" className="hidden sm:inline text-foreground/25">·</span>}
+                                <span><b className="font-semibold text-foreground">{s.value}</b> {s.label}</span>
+                            </li>
+                        ))}
+                    </ul>
+                    <p className="text-xs text-muted-foreground/80">
+                        Contributions since {GITHUB_STATS.contributions.since} · longest streak {GITHUB_STATS.longestStreak.period}
+                    </p>
                 </AnimatedDiv>
 
                 {/* Contribution Calendar */}
