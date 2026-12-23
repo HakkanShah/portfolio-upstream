@@ -99,8 +99,8 @@ const HeroSection = () => {
   }, [phraseData.length]);
 
   return (
-    <section id="home" className="pt-8 pb-16 md:py-24 border-b-4 border-foreground overflow-hidden relative">
-      <div className="section-container grid lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] gap-10 lg:gap-12 items-center lg:min-h-[70vh]">
+    <section id="home" className="pt-6 pb-12 md:pt-8 md:pb-16 lg:pt-6 lg:pb-14 border-b-4 border-foreground overflow-hidden relative">
+      <div className="section-container grid lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] gap-8 lg:gap-12 items-center">
         <div className="text-center lg:text-left flex flex-col">
           <h1 className="font-headline text-5xl sm:text-6xl md:text-7xl lg:text-8xl font-bold tracking-wider text-primary drop-shadow-[2px_2px_0_hsl(var(--foreground))] flex flex-wrap justify-center lg:justify-start gap-x-[0.2em] gap-y-2 [perspective:600px]">
             {/* The letter flip-in and hover are CSS (.hero-letter in
