@@ -43,15 +43,17 @@ const AboutSection = () => (
               <b className="text-foreground">OHMSchool</b>, the learning platform I built there, is live with paying users.
             </p>
 
-            <ul className="mt-4 flex flex-wrap gap-2 text-sm font-medium">
+            {/* Phones: a plain list, icons in one column so every line starts at
+                the same edge. Wider: outlined pills in a row. */}
+            <ul className="mt-4 flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:gap-x-2 sm:gap-y-2 text-sm font-medium text-foreground/80">
               {FACTS.map(({ icon: Icon, text }) => (
-                <li key={text} className="inline-flex items-center gap-1.5 rounded-full border-2 border-foreground/20 px-3 py-1 text-foreground/80">
-                  <Icon className="h-3.5 w-3.5" aria-hidden="true" />
+                <li key={text} className="flex items-center gap-2 sm:gap-1.5 sm:rounded-full sm:border-2 sm:border-foreground/20 sm:px-3 sm:py-1">
+                  <span className="grid w-4 sm:w-3.5 place-items-center" aria-hidden="true"><Icon className="h-4 w-4 sm:h-3.5 sm:w-3.5" /></span>
                   {text}
                 </li>
               ))}
-              <li className="inline-flex items-center gap-1.5 rounded-full border-2 border-green-500/40 px-3 py-1 text-foreground/80">
-                <span className="h-2 w-2 rounded-full bg-green-500" aria-hidden="true" />
+              <li className="flex items-center gap-2 sm:gap-1.5 sm:rounded-full sm:border-2 sm:border-green-500/40 sm:px-3 sm:py-1">
+                <span className="grid w-4 sm:w-3.5 place-items-center" aria-hidden="true"><span className="h-2.5 w-2.5 sm:h-2 sm:w-2 rounded-full bg-green-500" /></span>
                 Open to collaborations
               </li>
             </ul>
