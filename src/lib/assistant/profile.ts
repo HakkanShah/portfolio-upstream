@@ -222,6 +222,8 @@ const PROJECT_ALIASES: Record<string, string> = {
     'maro': 'Maro BC',
     'drone': 'Maro BC',
     'shooter': 'Maro BC',
+    'wingman': 'Wingman',
+    'reply assistant': 'Wingman',
     'dear hr': 'DearHR',
     'cold email': 'DearHR',
     'job search': 'DearHR',
